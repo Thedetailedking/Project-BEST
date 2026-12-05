@@ -57,7 +57,9 @@ export default defineSchema({
   })
     .index("by_sheet_id", ["sheet_id"])
     .index("by_normalized_email", ["normalized_email"])
-    .index("by_normalized_phone", ["normalized_phone"]),
+    .index("by_normalized_phone", ["normalized_phone"])
+    .index("by_email_status", ["email_status"])
+    .index("by_created_at", ["created_at"]),
 
   sync_logs: defineTable({
     trigger: v.union(v.literal("scheduled"), v.literal("manual"), v.literal("form_submit")),

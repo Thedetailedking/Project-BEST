@@ -10,6 +10,18 @@
 
 ## Current Status
 
+- **Phase 3 — Registration Module (Complete & Verified 2026-12-05):**
+  - **Implemented Scope (`convex/`, `src/features/participants/`, `src/components/`, `src/app/`, `tests/`):**
+    - Added `by_email_status` and `by_created_at` indexes on `participants` (`convex/schema.ts`), implemented server-authorized `getDashboardSummary`, `listParticipants`, `getParticipantById`, and `exportParticipantsData` (`convex/participants.ts`, re-exported via `convex/functions.ts`), and secured `convex/sync.ts:listRecentSyncLogs` with `requireAuthorizedUser(ctx, "sync:read")` while preserving `/api/sync` HMAC ingestion.
+    - Built pure domain query, pagination, summary, `checkin_staff` redaction, staleness check, and RFC 4180 + formula-safe CSV/JSON export modules (`src/features/participants/{query,export,convexRef}.ts`).
+    - Built shared persistent `AppShell` (`64px` top bar + `44px` mobile bottom bar), custom `@headlessui/react` primitives (`CustomSelect`, `SearchInput`, `DetailDialog`), and live routes: Overview (`/`), Participant Directory (`/participants` with search, 6 custom filters, duplicate toggle, detail drawer with preserved `raw_fields`, CSV/JSON export), and Sync Logs (`/sync` with row-error inspector).
+    - Extended `tests/ui-craft-guard.test.ts` + `context/lessons.md` to reject inline `<span className="...truncate...">` without `block`/`inline-block`.
+  - **Verification Evidence (Confirmed):**
+    - `pnpm tsc --noEmit` → passed (`0` errors); `pnpm lint` → passed (`0` warnings/errors).
+    - `pnpm test:coverage` → `10` test files, `33/33` tests passed (`90.22%` statements / `80.29%` branch / `95.45%` functions / `90.33%` lines; `convex/participants.ts`: `98.18%`, `src/features/participants/export.ts`: `100%`, `src/features/participants/query.ts`: `97.18%`).
+    - `pnpm build` → Next.js `16.5.0` Turbopack compiled `/`, `/participants`, `/sync`, `/sign-in`, `/auth/*`, `/api/sync`, and `Proxy`.
+    - `graphify update .` → synced (`926` nodes, `1294` edges) and verified via `graphify query "listParticipants"`; independent `/review` returned **`PASS`** (`.graph/runs/phase-3-registration-module.md`).
+
 - **Phase 2 — Foundation (Complete & Verified 2026-12-05):**
   - **Implemented Scope (`next.config.ts`, `postcss.config.mjs`, `convex/`, `src/features/auth/`, `src/proxy.ts`, `src/app/`, `src/components/`, `.github/workflows/ci.yml`, `tests/`):**
     - Scaffolded Next.js `16.5.0` (App Router + Turbopack), React `19.3.1`, Tailwind CSS `4.3.5` (`@import "tailwindcss" source("../")`), `@headlessui/react`, `lucide-react`, and `@convex-dev/auth` `2.1.0` (`auth` + `authPassword` components).

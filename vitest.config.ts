@@ -37,11 +37,13 @@ export default defineConfig({
       include: [
         "src/features/sync/**/*.ts",
         "src/features/auth/**/*.ts",
+        "src/features/participants/**/*.ts",
         "src/app/api/sync/**/*.ts",
         "src/proxy.ts",
         "convex/sync.ts",
         "convex/auth.ts",
         "convex/users.ts",
+        "convex/participants.ts",
       ],
     },
   },

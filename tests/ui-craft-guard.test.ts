@@ -41,6 +41,11 @@ describe("UI craft structural guard (context/ui-rules.md)", () => {
       for (const { label, regex } of forbiddenPatterns) {
         expect(source, `${file} must not contain ${label}`).not.toMatch(regex);
       }
+      // Inline <span> elements ignore overflow:hidden ellipsis unless block/inline-block is applied.
+      expect(
+        source,
+        `${file} must not apply truncate on an inline <span> without block/inline-block`,
+      ).not.toMatch(/<span[^>]*className="(?![^"]*\b(?:inline-)?block\b)[^"]*\btruncate\b[^"]*"/);
     }
 
     const globalsCss = readFileSync(

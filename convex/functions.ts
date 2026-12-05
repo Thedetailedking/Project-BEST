@@ -15,3 +15,9 @@ export {
   provisionStaffUser,
   updateStaffUserAccess,
 } from "./users.js";
+export {
+  exportParticipantsData,
+  getDashboardSummary,
+  getParticipantById,
+  listParticipants,
+} from "./participants.js";

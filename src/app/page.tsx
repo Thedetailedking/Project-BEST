@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { WorkspaceShell } from "@/components/WorkspaceShell";
+import { DashboardView } from "@/components/DashboardView";
 import { isAuthenticatedNextjs } from "@/features/auth/authServer";
 
 export default async function HomePage() {
@@ -7,5 +7,5 @@ export default async function HomePage() {
   if (!authenticated) {
     redirect("/sign-in");
   }
-  return <WorkspaceShell />;
+  return <DashboardView />;
 }

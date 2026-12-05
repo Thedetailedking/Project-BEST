@@ -3,7 +3,10 @@ import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { syncApi } from "../src/features/sync/convexRef.js";
 import { prepareSyncBatch } from "../src/features/sync/service.js";
-import { createTestConvex } from "./helpers/convexTestApp.js";
+import {
+  createAuthenticatedTestClient,
+  createTestConvex,
+} from "./helpers/convexTestApp.js";
 
 describe("Convex upsertParticipantsBatch integration", () => {
   it("upserts sample rows, stays idempotent on repeat sync, flags duplicates, and logs sync outcomes", async () => {
@@ -41,7 +44,18 @@ describe("Convex upsertParticipantsBatch integration", () => {
     expect(primaryAda).toBeDefined();
     expect(duplicateAda?.possible_duplicate_of).toBe(primaryAda?._id);
 
-    const logs = await t.query(syncApi.sync.listRecentSyncLogs, { limit: 10 });
+    // listRecentSyncLogs requires authenticated admin or super_admin ("sync:read").
+    await expect(
+      t.query(syncApi.sync.listRecentSyncLogs, { limit: 10 }),
+    ).rejects.toThrow(/Authentication is required/i);
+
+    const staffClient = await createAuthenticatedTestClient(t, "checkin_staff");
+    await expect(
+      staffClient.query(syncApi.sync.listRecentSyncLogs, { limit: 10 }),
+    ).rejects.toThrow(/does not have permission "sync:read"/i);
+
+    const adminClient = await createAuthenticatedTestClient(t, "admin");
+    const logs = await adminClient.query(syncApi.sync.listRecentSyncLogs, { limit: 10 });
     expect(logs).toHaveLength(2);
     expect(logs[0]?.skipped_count).toBe(6);
     expect(logs[1]?.created_count).toBe(6);

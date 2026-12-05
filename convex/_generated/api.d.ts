@@ -10,6 +10,7 @@
 
 import type * as auth from "../auth.js";
 import type * as functions from "../functions.js";
+import type * as participants from "../participants.js";
 import type * as sync from "../sync.js";
 import type * as users from "../users.js";
 
@@ -22,6 +23,7 @@ import type {
 declare const fullApi: ApiFromModules<{
   auth: typeof auth;
   functions: typeof functions;
+  participants: typeof participants;
   sync: typeof sync;
   users: typeof users;
 }>;

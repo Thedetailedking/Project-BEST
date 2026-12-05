@@ -8,6 +8,7 @@ import {
 import { v } from "convex/values";
 import { decideSyncAction } from "../src/features/sync/conflict.js";
 import type schema from "./schema.js";
+import { requireAuthorizedUser } from "./users.js";
 
 type AppDataModel = DataModelFromSchemaDefinition<typeof schema>;
 const mutation = mutationGeneric as MutationBuilder<AppDataModel, "public">;
@@ -192,6 +193,7 @@ export const listRecentSyncLogs = query({
     limit: v.optional(v.number()),
   },
   handler: async (ctx, args) => {
+    await requireAuthorizedUser(ctx, "sync:read");
     const bound = Math.min(Math.max(args.limit ?? 20, 1), 100);
     return await ctx.db.query("sync_logs").withIndex("by_started_at").order("desc").take(bound);
   },
