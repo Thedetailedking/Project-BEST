@@ -1,6 +1,6 @@
 import { createHmac, randomBytes } from "node:crypto";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { sendViaResend } from "../src/features/email/adapter";
+import { sendBatchViaResend, sendViaResend } from "../src/features/email/adapter";
 import {
   buildTestEmailBodies,
   evaluateEmailEligibility,
@@ -303,5 +303,67 @@ describe("Phase 4 email domain, eligibility, webhook verification, and reset hel
       text: "Body",
     });
     expect(networkErrorResult.ok).toBe(false);
+  });
+
+  it("handles sendBatchViaResend chunking, permissive partial errors, and missing keys", async () => {
+    expect(await sendBatchViaResend({ apiKey: "re_123", emails: [] })).toEqual([]);
+    expect(
+      await sendBatchViaResend({
+        apiKey: " ",
+        emails: [
+          {
+            from: RESEND_DEFAULT_FROM,
+            to: "ada@example.com",
+            subject: "Hi",
+            html: "<p>Hi</p>",
+            text: "Hi",
+          },
+        ],
+      }),
+    ).toEqual([{ ok: false, errorMessage: "RESEND_API_KEY is not configured." }]);
+
+    const batchItems = Array.from({ length: 102 }, (_, index) => ({
+      from: RESEND_DEFAULT_FROM,
+      to: `user${index}@example.com`,
+      replyTo: "ops@best.org",
+      subject: `Hello ${index}`,
+      html: `<p>Hello ${index}</p>`,
+      text: `Hello ${index}`,
+    }));
+
+    const fetchSpy = vi
+      .spyOn(globalThis, "fetch")
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            data: Array.from({ length: 99 }, (_, i) => ({ id: `re_batch_1_${i}` })),
+            errors: [{ index: 1, message: "Invalid recipient domain" }],
+          }),
+          { status: 200, headers: { "content-type": "application/json" } },
+        ),
+      )
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            data: [{ id: "re_batch_2_0" }, { id: "re_batch_2_1" }],
+            errors: [],
+          }),
+          { status: 200, headers: { "content-type": "application/json" } },
+        ),
+      );
+
+    const results = await sendBatchViaResend({
+      apiKey: "re_test_key_123",
+      emails: batchItems,
+      idempotencyPrefix: "campaign:c1:a1",
+    });
+
+    expect(fetchSpy).toHaveBeenCalledTimes(2);
+    expect(results).toHaveLength(102);
+    expect(results[0]).toEqual({ ok: true, messageId: "re_batch_1_0" });
+    expect(results[1]).toEqual({ ok: false, errorMessage: "Invalid recipient domain" });
+    expect(results[2]).toEqual({ ok: true, messageId: "re_batch_1_1" });
+    expect(results[100]).toEqual({ ok: true, messageId: "re_batch_2_0" });
+    expect(results[101]).toEqual({ ok: true, messageId: "re_batch_2_1" });
   });
 });

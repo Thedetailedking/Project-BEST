@@ -10,6 +10,7 @@ import {
   LogOut,
   Mail,
   RefreshCw,
+  Send,
   ShieldAlert,
   Users,
 } from "lucide-react";
@@ -85,6 +86,7 @@ export function AppShell({ loadingSkeleton, children }: AppShellProps) {
   const navItems = [
     { href: "/", label: "Overview", icon: Activity, visible: true },
     { href: "/participants", label: "Participants", icon: Users, visible: true },
+    { href: "/campaigns", label: "Campaigns", icon: Send, visible: canManageEmail },
     { href: "/email", label: "Email", icon: Mail, visible: canManageEmail },
     { href: "/sync", label: "Sync Logs", icon: RefreshCw, visible: canReadSync },
   ].filter((item) => item.visible);

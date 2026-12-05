@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import Link from "next/link";
 import { useAction, useMutation, useQuery } from "convex/react";
 import {
   AlertCircle,
@@ -272,6 +273,13 @@ function EmailFoundationContent({ user }: { user: ActiveStaffSession }) {
             <Webhook className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
             <span>/api/email</span>
           </span>
+          <Link
+            href="/campaigns"
+            className="inline-flex h-11 items-center gap-1.5 rounded-lg border border-[var(--hairline-strong)] bg-[var(--surface)] px-3 text-xs font-medium text-[var(--ink)] transition-[transform,border-color] duration-150 active:scale-[0.97] [@media(hover:hover)_and_(pointer:fine)]:hover:border-[var(--muted)]"
+          >
+            <Send className="h-3.5 w-3.5 text-[var(--primary-ink)]" strokeWidth={1.75} aria-hidden="true" />
+            <span>Campaigns</span>
+          </Link>
         </div>
       </div>
 

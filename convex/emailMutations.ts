@@ -8,6 +8,7 @@ import {
   queryGeneric,
 } from "convex/server";
 import { ConvexError, v, type GenericId } from "convex/values";
+import { computeCampaignOutcomeSummary } from "../src/features/campaigns/schemas.js";
 import { evaluateEmailEligibility } from "../src/features/email/eligibility.js";
 import { PASSWORD_RESET_TTL_MS } from "../src/features/email/passwordReset.js";
 import {
@@ -270,6 +271,7 @@ export const recordEmailAttempt = internalMutation({
     recipientEmail: v.string(),
     normalizedEmail: v.string(),
     participantId: v.optional(v.id("participants")),
+    campaignId: v.optional(v.id("campaigns")),
     kind: vEmailLogKind,
     subject: v.string(),
     fromAddress: v.string(),
@@ -288,6 +290,7 @@ export const recordEmailAttempt = internalMutation({
       recipient_email: args.recipientEmail,
       normalized_email: args.normalizedEmail,
       ...(args.participantId ? { participant_id: args.participantId } : {}),
+      ...(args.campaignId ? { campaign_id: args.campaignId } : {}),
       kind: args.kind,
       subject: args.subject,
       from_address: args.fromAddress,
@@ -320,7 +323,7 @@ export const recordEmailAttempt = internalMutation({
   },
 });
 
-const STATUS_RANK = {
+export const STATUS_RANK = {
   queued: 0,
   sent: 1,
   delivery_delayed: 2,
@@ -382,6 +385,46 @@ export const recordResendWebhookEvent = internalMutation({
         await ctx.db.patch("email_logs", log._id, {
           status: args.nextStatus,
           ...(args.note ? { error_message: args.note } : {}),
+          updated_at: now,
+        });
+      }
+
+      const matchingRecipients = await ctx.db
+        .query("campaign_recipients")
+        .withIndex("by_provider_message_id", (q) =>
+          q.eq("provider_message_id", args.providerMessageId),
+        )
+        .collect();
+      const touchedCampaignIds = new Set<GenericId<"campaigns">>();
+      for (const recipient of matchingRecipients) {
+        if (STATUS_RANK[args.nextStatus] < STATUS_RANK[recipient.status]) {
+          continue;
+        }
+        await ctx.db.patch("campaign_recipients", recipient._id, {
+          status: args.nextStatus,
+          ...(args.note ? { error_message: args.note } : {}),
+          updated_at: now,
+        });
+        touchedCampaignIds.add(recipient.campaign_id);
+      }
+
+      for (const campaignId of touchedCampaignIds) {
+        const campaign = await ctx.db.get("campaigns", campaignId);
+        if (!campaign || campaign.status === "draft" || campaign.status === "sending") {
+          continue;
+        }
+        const allRecipients = await ctx.db
+          .query("campaign_recipients")
+          .withIndex("by_campaign_id", (q) => q.eq("campaign_id", campaignId))
+          .collect();
+        const summary = computeCampaignOutcomeSummary(
+          allRecipients.map((row) => row.status),
+        );
+        await ctx.db.patch("campaigns", campaignId, {
+          sent_count: summary.sent_count,
+          delivered_count: summary.delivered_count,
+          bounced_count: summary.bounced_count,
+          failed_count: summary.failed_count,
           updated_at: now,
         });
       }

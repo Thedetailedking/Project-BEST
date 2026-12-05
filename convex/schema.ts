@@ -104,6 +104,7 @@ export default defineSchema({
     recipient_email: v.string(),
     normalized_email: v.string(),
     participant_id: v.optional(v.id("participants")),
+    campaign_id: v.optional(v.id("campaigns")),
     kind: v.union(
       v.literal("test"),
       v.literal("campaign"),
@@ -131,7 +132,98 @@ export default defineSchema({
   })
     .index("by_provider_message_id", ["provider_message_id"])
     .index("by_idempotency_key", ["idempotency_key"])
+    .index("by_campaign_id", ["campaign_id"])
     .index("by_created_at", ["created_at"]),
+
+  email_templates: defineTable({
+    name: v.string(),
+    subject: v.string(),
+    html_body: v.string(),
+    text_body: v.optional(v.string()),
+    supported_variables: v.array(v.string()),
+    created_by: v.id("users"),
+    updated_by: v.id("users"),
+    created_at: v.number(),
+    updated_at: v.number(),
+  }).index("by_updated_at", ["updated_at"]),
+
+  campaigns: defineTable({
+    name: v.string(),
+    subject: v.string(),
+    from_address: v.string(),
+    reply_to: v.optional(v.string()),
+    template_id: v.optional(v.id("email_templates")),
+    html_body: v.string(),
+    text_body: v.optional(v.string()),
+    audience_filter: v.object({
+      origin: v.optional(v.union(v.literal("all"), v.literal("sheet"), v.literal("walk_in"))),
+      registration_source: v.optional(v.string()),
+      team_department: v.optional(v.string()),
+      referrer: v.optional(v.string()),
+      only_consented: v.optional(v.boolean()),
+    }),
+    event_context: v.object({
+      event_name: v.string(),
+      event_date: v.string(),
+      event_venue: v.string(),
+    }),
+    status: v.union(
+      v.literal("draft"),
+      v.literal("sending"),
+      v.literal("completed"),
+      v.literal("partial"),
+      v.literal("failed"),
+    ),
+    recipient_snapshot_count: v.number(),
+    excluded_counts: v.object({
+      invalid_or_missing: v.number(),
+      suppressed: v.number(),
+      duplicate_in_campaign: v.number(),
+      unconsented: v.number(),
+    }),
+    sent_count: v.number(),
+    delivered_count: v.number(),
+    bounced_count: v.number(),
+    failed_count: v.number(),
+    created_by: v.id("users"),
+    sent_by: v.optional(v.id("users")),
+    sent_at: v.optional(v.number()),
+    completed_at: v.optional(v.number()),
+    last_error: v.optional(v.string()),
+    created_at: v.number(),
+    updated_at: v.number(),
+  })
+    .index("by_created_at", ["created_at"])
+    .index("by_status", ["status"]),
+
+  campaign_recipients: defineTable({
+    campaign_id: v.id("campaigns"),
+    participant_id: v.id("participants"),
+    recipient_email: v.string(),
+    normalized_email: v.string(),
+    full_name: v.string(),
+    idempotency_key: v.string(),
+    status: v.union(
+      v.literal("queued"),
+      v.literal("sent"),
+      v.literal("delivered"),
+      v.literal("delivery_delayed"),
+      v.literal("bounced"),
+      v.literal("complained"),
+      v.literal("blocked_suppressed"),
+      v.literal("failed"),
+    ),
+    attempts: v.number(),
+    provider_message_id: v.optional(v.string()),
+    error_message: v.optional(v.string()),
+    last_attempt_at: v.optional(v.number()),
+    created_at: v.number(),
+    updated_at: v.number(),
+  })
+    .index("by_campaign_id", ["campaign_id"])
+    .index("by_campaign_status", ["campaign_id", "status"])
+    .index("by_idempotency_key", ["idempotency_key"])
+    .index("by_provider_message_id", ["provider_message_id"]),
 
   email_events: defineTable({
     svix_id: v.string(),

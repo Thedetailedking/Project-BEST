@@ -42,3 +42,9 @@
 - **Evidence:** Phase 4 `/review` caught `0%` direct test coverage on `src/features/email/adapter.ts`, `52.5%` on `convex/email.ts` (untested `requestPasswordReset` and eligible `sendTestEmail` send paths), and missing monotonic status precedence in `recordResendWebhookEvent`.
 - **Structural Guard:** `STATUS_RANK` monotonic check in `convex/emailMutations.ts` + direct action & adapter test assertions in `tests/email-domain.test.ts` and `tests/convex-email.test.ts` tracked via `vitest.config.ts` coverage.
 - **Applies To:** `convex/email.ts`, `convex/emailMutations.ts`, `src/features/email/adapter.ts`, future Phase 5/6 campaign and automation actions.
+
+### Clear Stale Error Fields Explicitly When Retrying Failed Jobs or Deleting Referenced Draft Dependencies
+- **Rule:** When a Convex retry/recovery mutation transitions a record out of `"failed"` (e.g., `prepareCampaignRetry` or `recordCampaignBatchOutcomes`), explicitly patch `error_message: undefined` and `last_error: undefined` rather than conditionally omitting the key—and when deleting a referenced template (`deleteTemplate`), unlink `template_id: undefined` on open draft records in the same mutation.
+- **Evidence:** Phase 5 `/review` caught that `ctx.db.patch` with conditional `...(item.errorMessage ? ... : {})` preserved attempt-1 `error_message` on successfully retried `campaign_recipients` rows (and `last_error` on `campaigns`), and that deleting a template left existing drafts holding a dangling `template_id`.
+- **Structural Guard:** Explicit `error_message: undefined` / `last_error: undefined` patches and draft unlinking in `convex/campaignsMutations.ts`, backed by regression assertions in `tests/convex-campaigns.test.ts`.
+- **Applies To:** `convex/campaignsMutations.ts`, `src/components/CampaignsView.tsx`, and future Phase 6 automation retry mutations.

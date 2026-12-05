@@ -10,6 +10,18 @@
 
 ## Current Status
 
+- **Phase 5 — Campaigns & Templates (Complete & Verified 2026-12-05):**
+  - **Implemented Scope (`convex/`, `src/features/campaigns/`, `src/features/email/adapter.ts`, `src/components/`, `src/app/campaigns/page.tsx`, `vitest.config.ts`, `tests/`):**
+    - Built pure domain validation, template rendering/escaping with safe fallbacks (`first_name`, `full_name`, `event_name`, `event_date`, `event_venue`), unresolved `{{...}}` rejection, and deduplicated audience resolution (`src/features/campaigns/{schemas,template,audience,convexRef}.ts`), plus chunked `<= 100` `sendBatchViaResend` (`batchValidation: "permissive"`) and `replyTo` support in `src/features/email/adapter.ts`.
+    - Added `email_templates`, `campaigns`, `campaign_recipients`, and `email_logs.campaign_id` to `convex/schema.ts`; implemented server-authorized `listCampaignWorkspace`, `previewCampaignAudience`, `getCampaignDetails`, `saveTemplate`, `deleteTemplate` (with draft unlinking), `saveCampaignDraft`, `deleteCampaignDraft`, atomic `prepareCampaignDispatch`, failed-only `prepareCampaignRetry`, and `recordCampaignBatchOutcomes` (`convex/campaignsMutations.ts`), plus Node actions `sendCampaignTestEmail`, `dispatchCampaign`, and `retryFailedCampaignRecipients` (`convex/campaigns.ts`, re-exported via `convex/functions.ts`), and monotonic `STATUS_RANK` campaign outcome rollup in `convex/emailMutations.ts:recordResendWebhookEvent`.
+    - Built `/campaigns` (`src/app/campaigns/page.tsx`, `src/components/CampaignsView.tsx`), gated `"Campaigns"` navigation on `"campaigns:manage"` in `src/components/AppShell.tsx`, and cross-linked from `src/components/EmailFoundationView.tsx` (custom `@headlessui/react` controls, sandboxed HTML preview `iframe`, test send bar, explicit confirmation `DetailDialog`, and per-recipient outcome/retry drawer).
+    - Locked in `Clear Stale Error Fields Explicitly When Retrying Failed Jobs or Deleting Referenced Draft Dependencies` in `context/lessons.md` + `tests/convex-campaigns.test.ts` regression assertions.
+  - **Verification Evidence (Confirmed):**
+    - `pnpm tsc --noEmit` → passed (`0` errors); `pnpm lint` → passed (`0` errors/warnings).
+    - `pnpm test:coverage` → `15` test files, `46/46` tests passed (`87.94%` statements / `72.47%` branch / `94.62%` functions / `88.13%` lines; `src/features/campaigns/*`: `94.16%`, `convex/campaigns.ts`: `84%`, `convex/campaignsMutations.ts`: `84.21%`).
+    - `pnpm build` → Next.js `16.5.0` Turbopack compiled `/campaigns` and all 12 routes + Proxy.
+    - `graphify update .` → synced (`1193` nodes, `1919` edges) and verified via `graphify query "dispatchCampaign"`; independent `/review` returned **`PASS`** (`.graph/runs/phase-5-campaigns-templates.md`).
+
 - **Phase 4 — Email Foundation (Complete & Verified 2026-12-05):**
   - **Implemented Scope (`convex/`, `src/features/email/`, `src/app/api/email/route.ts`, `src/proxy.ts`, `src/components/`, `src/app/`, `docs/email-domain-setup.md`, `tests/`):**
     - Installed `resend` (`6.42.0`) behind project-owned adapters (`src/features/email/adapter.ts`, `src/features/email/webhook.ts`, `src/app/api/email/route.ts`) using Resend's default shared sender (`onboarding@resend.dev`) with zero custom DNS setup (`docs/email-domain-setup.md`, `.env.example`).

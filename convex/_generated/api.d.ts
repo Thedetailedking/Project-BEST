@@ -9,6 +9,8 @@
  */
 
 import type * as auth from "../auth.js";
+import type * as campaigns from "../campaigns.js";
+import type * as campaignsMutations from "../campaignsMutations.js";
 import type * as email from "../email.js";
 import type * as emailMutations from "../emailMutations.js";
 import type * as functions from "../functions.js";
@@ -24,6 +26,8 @@ import type {
 
 declare const fullApi: ApiFromModules<{
   auth: typeof auth;
+  campaigns: typeof campaigns;
+  campaignsMutations: typeof campaignsMutations;
   email: typeof email;
   emailMutations: typeof emailMutations;
   functions: typeof functions;

@@ -32,3 +32,17 @@ export {
   setSuppressionStatus,
   upsertManualSuppression,
 } from "./emailMutations.js";
+export {
+  dispatchCampaign,
+  retryFailedCampaignRecipients,
+  sendCampaignTestEmail,
+} from "./campaigns.js";
+export {
+  deleteCampaignDraft,
+  deleteTemplate,
+  getCampaignDetails,
+  listCampaignWorkspace,
+  previewCampaignAudience,
+  saveCampaignDraft,
+  saveTemplate,
+} from "./campaignsMutations.js";
