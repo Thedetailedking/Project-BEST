@@ -80,4 +80,79 @@ export default defineSchema({
     ),
     initiator: v.string(),
   }).index("by_started_at", ["started_at"]),
+
+  email_suppressions: defineTable({
+    normalized_email: v.string(),
+    reason: v.union(
+      v.literal("bounced"),
+      v.literal("complained"),
+      v.literal("unsubscribed"),
+      v.literal("manual"),
+    ),
+    active: v.boolean(),
+    source_event_id: v.optional(v.string()),
+    provider_message_id: v.optional(v.string()),
+    note: v.optional(v.string()),
+    created_by: v.optional(v.id("users")),
+    created_at: v.number(),
+    updated_at: v.number(),
+  })
+    .index("by_normalized_email", ["normalized_email"])
+    .index("by_active_updated_at", ["active", "updated_at"]),
+
+  email_logs: defineTable({
+    recipient_email: v.string(),
+    normalized_email: v.string(),
+    participant_id: v.optional(v.id("participants")),
+    kind: v.union(
+      v.literal("test"),
+      v.literal("campaign"),
+      v.literal("automation"),
+      v.literal("auth_recovery"),
+    ),
+    subject: v.string(),
+    from_address: v.string(),
+    status: v.union(
+      v.literal("queued"),
+      v.literal("sent"),
+      v.literal("delivered"),
+      v.literal("delivery_delayed"),
+      v.literal("bounced"),
+      v.literal("complained"),
+      v.literal("blocked_suppressed"),
+      v.literal("failed"),
+    ),
+    provider_message_id: v.optional(v.string()),
+    error_message: v.optional(v.string()),
+    idempotency_key: v.optional(v.string()),
+    sent_by: v.optional(v.id("users")),
+    created_at: v.number(),
+    updated_at: v.number(),
+  })
+    .index("by_provider_message_id", ["provider_message_id"])
+    .index("by_idempotency_key", ["idempotency_key"])
+    .index("by_created_at", ["created_at"]),
+
+  email_events: defineTable({
+    svix_id: v.string(),
+    event_type: v.string(),
+    provider_message_id: v.optional(v.string()),
+    recipient_email: v.optional(v.string()),
+    payload_summary: v.record(v.string(), v.string()),
+    occurred_at: v.number(),
+    received_at: v.number(),
+  })
+    .index("by_svix_id", ["svix_id"])
+    .index("by_received_at", ["received_at"]),
+
+  password_reset_tokens: defineTable({
+    user_id: v.id("users"),
+    normalized_email: v.string(),
+    token_hash: v.string(),
+    expires_at: v.number(),
+    used_at: v.optional(v.number()),
+    created_at: v.number(),
+  })
+    .index("by_token_hash", ["token_hash"])
+    .index("by_user_id", ["user_id"]),
 });

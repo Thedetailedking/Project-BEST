@@ -10,6 +10,19 @@
 
 ## Current Status
 
+- **Phase 4 — Email Foundation (Complete & Verified 2026-12-05):**
+  - **Implemented Scope (`convex/`, `src/features/email/`, `src/app/api/email/route.ts`, `src/proxy.ts`, `src/components/`, `src/app/`, `docs/email-domain-setup.md`, `tests/`):**
+    - Installed `resend` (`6.42.0`) behind project-owned adapters (`src/features/email/adapter.ts`, `src/features/email/webhook.ts`, `src/app/api/email/route.ts`) using Resend's default shared sender (`onboarding@resend.dev`) with zero custom DNS setup (`docs/email-domain-setup.md`, `.env.example`).
+    - Added `email_suppressions`, `email_logs`, `email_events`, and `password_reset_tokens` (`convex/schema.ts`), implemented server-authorized `listEmailDashboard`, `upsertManualSuppression`, `setSuppressionStatus`, and internal `STATUS_RANK` monotonic webhook persistence (`convex/emailMutations.ts`), plus Convex Node actions `sendTestEmail`, `ingestResendWebhook`, and `requestPasswordReset` (`convex/email.ts`), and `completePasswordReset` (`convex/auth.ts`, re-exported via `convex/functions.ts`).
+    - Added raw-body Svix HMAC verification on `POST /api/email` (`src/app/api/email/route.ts`) and inside `ingestResendWebhook`, bypassed `/api/email` in `src/proxy.ts` while preserving session protection on dashboard routes, and prevented `svix_id` replay duplicates and suppressed/invalid sends.
+    - Built `EmailFoundationView` (`/email`) and `AppShell` `"Email"` nav link gated on `"campaigns:manage"`, plus self-service `"Forgot password?"` / `?reset=<token>` recovery on `/sign-in` (`10`-minute single-use SHA-256 tokens with session revocation).
+    - Added `Test Public Convex Actions, Provider Adapters, and Out-of-Order Webhook Precedence Directly` to `context/lessons.md`.
+  - **Verification Evidence (Confirmed):**
+    - `pnpm tsc --noEmit` → passed (`0` errors); `pnpm lint` → passed (`0` warnings/errors).
+    - `pnpm test:coverage` → `13` test files, `41/41` tests passed (`88.66%` statements / `75.03%` branch / `94.73%` functions / `88.69%` lines; `convex/email.ts`: `97.5%`, `convex/emailMutations.ts`: `87.7%`, `src/features/email/adapter.ts`: `81.81%`, `src/features/email/webhook.ts`: `94.73%`, `src/features/email/eligibility.ts`: `100%`).
+    - `pnpm build` → Next.js `16.5.0` Turbopack compiled `/`, `/participants`, `/sync`, `/email`, `/sign-in`, `/auth/*`, `/api/sync`, `/api/email`, and `Proxy`.
+    - `npx convex dev --once` → schema indexes & functions synced (`moonlit-pika-99`); `graphify update .` → synced (`1059` nodes, `1605` edges) and verified via `graphify query "sendTestEmail"`; independent `/review` returned **`PASS`** (`.graph/runs/phase-4-email-foundation.md`).
+
 - **Phase 3 — Registration Module (Complete & Verified 2026-12-05):**
   - **Implemented Scope (`convex/`, `src/features/participants/`, `src/components/`, `src/app/`, `tests/`):**
     - Added `by_email_status` and `by_created_at` indexes on `participants` (`convex/schema.ts`), implemented server-authorized `getDashboardSummary`, `listParticipants`, `getParticipantById`, and `exportParticipantsData` (`convex/participants.ts`, re-exported via `convex/functions.ts`), and secured `convex/sync.ts:listRecentSyncLogs` with `requireAuthorizedUser(ctx, "sync:read")` while preserving `/api/sync` HMAC ingestion.

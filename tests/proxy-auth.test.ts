@@ -6,18 +6,21 @@ import {
 } from "../src/proxy.js";
 
 describe("Next.js 16 auth proxy route gating", () => {
-  it("preserves /api/sync and /auth/* routes without session redirection", () => {
+  it("preserves /api/sync, /api/email, and /auth/* routes without session redirection", () => {
     expect(isBypassedAuthPath("/api/sync")).toBe(true);
+    expect(isBypassedAuthPath("/api/email")).toBe(true);
     expect(isBypassedAuthPath("/auth/signin")).toBe(true);
     expect(isBypassedAuthPath("/auth/refresh")).toBe(true);
     expect(isBypassedAuthPath("/auth/signout")).toBe(true);
 
     expect(decideAuthProxyAction("/api/sync", false)).toEqual({ action: "bypass" });
+    expect(decideAuthProxyAction("/api/email", false)).toEqual({ action: "bypass" });
     expect(decideAuthProxyAction("/auth/signin", false)).toEqual({ action: "bypass" });
 
-    // Confirm matcher negative-lookahead pattern excludes api/sync and auth routes.
+    // Confirm matcher negative-lookahead pattern excludes api/sync, api/email, and auth routes.
     const matcherPattern = config.matcher[0];
     expect(matcherPattern).toContain("api/sync");
+    expect(matcherPattern).toContain("api/email");
     expect(matcherPattern).toContain("auth");
   });
 

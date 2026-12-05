@@ -112,7 +112,7 @@ async function writeAuditLog(
   });
 }
 
-async function revokeAllUserSessions(ctx: AppMutationCtx, userId: GenericId<"users">) {
+export async function revokeAllUserSessions(ctx: AppMutationCtx, userId: GenericId<"users">) {
   const sessions = await ctx.runQuery(authComponent.public.listSessions, { userId });
   if (sessions.length > 0) {
     await ctx.runMutation(authComponent.public.revokeSessions, {

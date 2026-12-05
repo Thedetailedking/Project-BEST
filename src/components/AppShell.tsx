@@ -8,6 +8,7 @@ import { useAuthActions } from "@convex-dev/auth/react";
 import {
   Activity,
   LogOut,
+  Mail,
   RefreshCw,
   ShieldAlert,
   Users,
@@ -76,9 +77,15 @@ export function AppShell({ loadingSkeleton, children }: AppShellProps) {
     currentUser !== null &&
     currentUser.permissions.includes("sync:read");
 
+  const canManageEmail =
+    currentUser !== undefined &&
+    currentUser !== null &&
+    currentUser.permissions.includes("campaigns:manage");
+
   const navItems = [
     { href: "/", label: "Overview", icon: Activity, visible: true },
     { href: "/participants", label: "Participants", icon: Users, visible: true },
+    { href: "/email", label: "Email", icon: Mail, visible: canManageEmail },
     { href: "/sync", label: "Sync Logs", icon: RefreshCw, visible: canReadSync },
   ].filter((item) => item.visible);
 
@@ -206,9 +213,7 @@ export function AppShell({ loadingSkeleton, children }: AppShellProps) {
 
       <nav
         aria-label="Mobile navigation"
-        className={`fixed inset-x-0 bottom-0 z-40 grid border-t border-[var(--hairline)] bg-[var(--canvas-soft)]/95 px-2 pt-1.5 pb-[calc(6px+env(safe-area-inset-bottom))] backdrop-blur-md md:hidden ${
-          navItems.length === 3 ? "grid-cols-3" : "grid-cols-2"
-        }`}
+        className={`fixed inset-x-0 bottom-0 z-40 grid grid-flow-col auto-cols-fr border-t border-[var(--hairline)] bg-[var(--canvas-soft)]/95 px-2 pt-1.5 pb-[calc(6px+env(safe-area-inset-bottom))] backdrop-blur-md md:hidden`}
       >
         {navItems.map((item) => {
           const Icon = item.icon;

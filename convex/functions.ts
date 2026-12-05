@@ -2,6 +2,7 @@
 export { listRecentSyncLogs, upsertParticipantsBatch } from "./sync.js";
 export {
   bootstrapFirstSuperAdmin,
+  completePasswordReset,
   isAuthenticated,
   refreshSession,
   signInWithEmailPassword,
@@ -21,3 +22,13 @@ export {
   getParticipantById,
   listParticipants,
 } from "./participants.js";
+export {
+  ingestResendWebhook,
+  requestPasswordReset,
+  sendTestEmail,
+} from "./email.js";
+export {
+  listEmailDashboard,
+  setSuppressionStatus,
+  upsertManualSuppression,
+} from "./emailMutations.js";
