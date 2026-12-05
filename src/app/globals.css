@@ -1,0 +1,186 @@
+@import "tailwindcss" source("../");
+
+@theme inline {
+  --font-display: var(--font-familjen-grotesk), "Inter", system-ui, sans-serif;
+  --font-sans: var(--font-inter), system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
+
+  --color-canvas: var(--canvas);
+  --color-canvas-soft: var(--canvas-soft);
+  --color-surface: var(--surface);
+  --color-surface-hover: var(--surface-hover);
+  --color-ink: var(--ink);
+  --color-body: var(--body);
+  --color-muted: var(--muted);
+  --color-hairline: var(--hairline);
+  --color-hairline-strong: var(--hairline-strong);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-ink: var(--primary-ink);
+  --color-primary-surface: var(--primary-surface);
+  --color-on-primary: var(--on-primary);
+  --color-accent-warm: var(--accent-warm);
+  --color-accent-warm-ink: var(--accent-warm-ink);
+  --color-accent-warm-surface: var(--accent-warm-surface);
+  --color-ok: var(--ok);
+  --color-err: var(--err);
+}
+
+/* Dark theme default: matte carbon control plane (PROJECT B.E.S.T Event Hub) */
+:root,
+[data-theme="dark"] {
+  --canvas: #0b0d12;
+  --canvas-soft: #13161e;
+  --surface: #1a1e28;
+  --surface-hover: #222734;
+  --ink: #f3f5f8;
+  --body: #bcc3d0;
+  --muted: #8b94a7;
+  --hairline: rgba(255, 255, 255, 0.09);
+  --hairline-strong: rgba(255, 255, 255, 0.16);
+  --primary: #295bff;
+  --primary-hover: #3d6bff;
+  --primary-ink: #7094ff;
+  --primary-surface: rgba(41, 91, 255, 0.16);
+  --on-primary: #ffffff;
+  --accent-warm: #ff9900;
+  --accent-warm-ink: #ffad33;
+  --accent-warm-surface: rgba(255, 153, 0, 0.14);
+  --ok: #34c78b;
+  --err: #f06a59;
+  --brand-blue: #0033cc;
+  --brand-gold: #ff9900;
+  color-scheme: dark;
+}
+
+/* High-contrast light theme: crisp registration desk paper for bright event floors */
+[data-theme="light"] {
+  --canvas: #f7f8fa;
+  --canvas-soft: #eff2f6;
+  --surface: #ffffff;
+  --surface-hover: #f3f5f9;
+  --ink: #0f141e;
+  --body: #333c4d;
+  --muted: #5c667a;
+  --hairline: rgba(15, 20, 30, 0.1);
+  --hairline-strong: rgba(15, 20, 30, 0.2);
+  --primary: #0033cc;
+  --primary-hover: #002699;
+  --primary-ink: #0033cc;
+  --primary-surface: rgba(0, 51, 204, 0.08);
+  --on-primary: #ffffff;
+  --accent-warm: #ff9900;
+  --accent-warm-ink: #9a5500;
+  --accent-warm-surface: rgba(255, 153, 0, 0.14);
+  --ok: #0f8a5f;
+  --err: #c83e2b;
+  --brand-blue: #0033cc;
+  --brand-gold: #ff9900;
+  color-scheme: light;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  overscroll-behavior: none;
+  background-color: var(--canvas);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  letter-spacing: -0.011em;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  margin: 0;
+  padding: 0;
+}
+
+/* Native mobile touch floor & immediate <16ms control feel */
+button,
+a,
+[role="button"],
+[role="switch"],
+[role="tab"] {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  user-select: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--primary-ink);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* Slim design-system scrollbars matching stepped surfaces */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--canvas-soft);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--hairline-strong);
+  border-radius: 9999px;
+}
+
+/* Signature 2px circuit-node dual-tone status hairline */
+.pb-circuit-hairline {
+  height: 2px;
+  background: linear-gradient(
+    90deg,
+    var(--primary) 0%,
+    var(--primary) 72%,
+    var(--accent-warm) 72%,
+    var(--accent-warm) 100%
+  );
+}
+
+/* Responsive data table wrapper modeled on stepped hairline architecture */
+.mtbl-wrap {
+  border: 1px solid var(--hairline);
+  background: var(--surface);
+  border-radius: 12px;
+  overflow-x: auto;
+  overscroll-behavior: contain;
+}
+
+/* Layout-matched shimmer skeleton */
+@keyframes best-shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.best-skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--canvas-soft) 25%,
+    var(--surface-hover) 50%,
+    var(--canvas-soft) 75%
+  );
+  background-size: 200% 100%;
+  animation: best-shimmer 1.6s infinite linear;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .best-skeleton {
+    animation: none;
+  }
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

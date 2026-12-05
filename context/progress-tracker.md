@@ -1,0 +1,57 @@
+# B.E.S.T Event Hub — Progress Tracker
+
+> **Living Ledger — Populated as Work Is Verified (Starts Empty on Day 0)**
+>
+> 1. This file records **only actual, verified implementation**—never planned work (which lives in `context/build-plan.md`).
+> 2. A tracker entry or agent summary is a lead, not proof of current code state. Once `graphify-out/graph.json` exists, always confirm code-state claims via `graphify query` before relying on or updating this ledger.
+> 3. Only append or mark work complete here **after** implementation passes `/review` with concrete command output and zero Anti-Falsification findings.
+
+---
+
+## Current Status
+
+- **Phase 2 — Foundation (Complete & Verified 2026-12-05):**
+  - **Implemented Scope (`next.config.ts`, `postcss.config.mjs`, `convex/`, `src/features/auth/`, `src/proxy.ts`, `src/app/`, `src/components/`, `.github/workflows/ci.yml`, `tests/`):**
+    - Scaffolded Next.js `16.5.0` (App Router + Turbopack), React `19.3.1`, Tailwind CSS `4.3.5` (`@import "tailwindcss" source("../")`), `@headlessui/react`, `lucide-react`, and `@convex-dev/auth` `2.1.0` (`auth` + `authPassword` components).
+    - Confirmed the PROJECT B.E.S.T design system via `/design-system` (`context/ui-tokens.md`, `context/ui-rules.md`): `#0033CC` / `#295BFF` Royal Blue + `#FF9900` Golden-Orange, stepped neutral control plane (`--canvas` → `--canvas-soft` → `--surface`), `Familjen Grotesk` + `Inter` + `JetBrains Mono`, dual-theme toggle (`ThemeProvider`), `BrandMark`, and `44px` mobile floor.
+    - Implemented pure RBAC domain & authorization checks (`src/features/auth/rbac.ts`), `users` + `audit_logs` tables (`convex/schema.ts`), invite-only auth mutations (`convex/auth.ts`: `signInWithEmailPassword`, `bootstrapFirstSuperAdmin` guarded by `INITIAL_SUPER_ADMIN_EMAIL`), server-enforced user/role mutations (`convex/users.ts`: `requireAuthorizedUser`, `provisionStaffUser`, `updateStaffUserAccess` with final-super-admin protection & immediate session revocation, `seedSuperAdmin`), and Next.js 16 proxy + SSR auth routes (`src/proxy.ts`, `/auth/signin`, `/auth/refresh`, `/auth/signout`, `/sign-in`, `/`, `WorkspaceShell`), while preserving `/api/sync` HMAC bypass.
+    - Added GitHub Actions CI workflow (`.github/workflows/ci.yml`) and UI craft structural guard (`tests/ui-craft-guard.test.ts` + `context/lessons.md`).
+  - **Verification Evidence (Confirmed):**
+    - `pnpm tsc --noEmit` → passed (`0` errors); `pnpm lint` → passed (`0` warnings/errors).
+    - `pnpm test:coverage` → `8` test files, `28/28` tests passed (`87.28%` statements overall, `97.56%` on `src/features/auth`, `85.58%` on `convex/users.ts`, `86.20%` on `convex/auth.ts`, `100%` on `convex/sync.ts`).
+    - `pnpm build` → Next.js `16.5.0` Turbopack production build succeeded cleanly (compiled CSS verified clean of unused `colors` / `transition-all` leaks).
+    - `graphify update .` → AST graph synced (`789` nodes, `994` edges) and verified via `graphify query "assertAuthorizedUser"`.
+    - Independent `/review` passed (`PASS`) on `.graph/runs/phase-2-foundation.md`.
+
+- **Phase 1 — Source / Integration (Complete & Verified 2026-12-05):**
+  - **Implemented Scope (`convex/`, `src/features/sync/`, `src/app/api/sync/route.ts`, `apps-script/`, `docs/sheet-field-mapping.md`, `tests/`):**
+    - Bootstrapped strict TypeScript, ESLint, Vitest + v8 coverage, Zod v4, and Convex (`package.json`, `tsconfig.json`, `vitest.config.ts`, `eslint.config.mjs`, `.env.example`), and healed `context/library-docs.md` (`@resend/resend` → `resend`).
+    - Documented Sheet → Convex mapping in `docs/sheet-field-mapping.md` calibrated to the observed `PROJECT BEST CONTACTS.csv` structure (synthetic test fixture only in `tests/fixtures/sample-sheet-rows.json`, zero PII stored).
+    - Implemented pure sync domain modules (`src/features/sync/{auth,conflict,convexRef,normalize,schemas,service}.ts`) handling HMAC-SHA256 + ±300s replay verification, `NIL`/`NILL`/malformed email classification, Nigerian 10-digit/multi-number/scientific-notation phone normalization, deterministic `checksum:<sha256>` fallback IDs, and stale-write/`walk_in` conflict protection.
+    - Created `convex/schema.ts` (`participants`, `sync_logs`), `convex/sync.ts` (`upsertParticipantsBatch`, `listRecentSyncLogs` using `ctx.db.replace` so cleared optional Sheet fields are removed cleanly), and `convex/functions.ts`.
+    - Built the signed HTTP adapter `src/app/api/sync/route.ts` and Google Apps Script push client `apps-script/{Code.gs,appsscript.json,README.md}`.
+  - **Verification Evidence (Confirmed):**
+    - `pnpm tsc --noEmit` → passed (0 errors); `pnpm lint` → passed (0 warnings/errors).
+    - `pnpm test:coverage` → 4 test files, 17/17 tests passed (`88.98%` statements overall, `90.18%` on `src/features/sync`, `100%` on `convex/sync.ts`).
+    - `graphify update .` → Day-0 AST graph built (`579` nodes, `634` edges in `graphify-out/graph.json`) and verified via `graphify query`.
+    - Independent `/review` passed (`PASS`) on `.graph/runs/phase-1-source-integration.md`.
+
+- **Day 0 — Workflow Initialized (Pre-Implementation):**
+  - Project context, architecture invariants, and Graph Engineering skills are configured for **B.E.S.T Event Hub** (`best-event-hub`).
+  - Zero application source code has been written yet.
+  - **Next step:** Run the bootstrap prompt in `START-HERE.md` to kick off **Phase 1** through `/graph`.
+
+---
+
+## Verified Entry Format (Use When Recording Completed Work)
+
+Append newest verified milestones at the top of `## Current Status` using concise, factual evidence:
+
+```markdown
+- **[Feature or Phase Title] (Complete & Verified YYYY-MM-DD):**
+  - **Implemented Scope (`path/to/files`):**
+    - Concise summary of real behavior, boundaries, and schema/routes delivered.
+  - **Verification Evidence (Confirmed):**
+    - Tests / Typecheck / Build commands executed and observed results.
+    - `graphify update .` status and `.graph/runs/<task-slug>.md` reference (when graph-coordinated).
+```

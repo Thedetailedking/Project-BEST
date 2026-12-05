@@ -1,0 +1,58 @@
+{
+  "sheet_name": "PROJECT BEST CONTACTS",
+  "trigger": "manual",
+  "initiator": "cli-test-fixture",
+  "rows": [
+    {
+      "First Name": "Ada Lovelace",
+      "Middle Name": "",
+      "Last Name": "",
+      "Organization Department": "Engineering",
+      "Labels": "Imported on 05/12 1 ::: PROJECT BEST ::: * myContacts,* ",
+      "E-mail 1 - Value": "Ada.Lovelace@Example.COM",
+      "Phone 1 - Value": "8021378292"
+    },
+    {
+      "First Name": "Chidi",
+      "Middle Name": "O.",
+      "Last Name": "Okafor",
+      "Organization Department": "Operations",
+      "Labels": "Imported on 05/12 1 ::: PROJECT BEST",
+      "E-mail 1 - Value": "NILL",
+      "Phone 1 - Value": "+234 903 755 4288"
+    },
+    {
+      "First Name": "Tunde Bakare",
+      "Middle Name": "",
+      "Last Name": "",
+      "Notes": "Registered via desk referral",
+      "Labels": "Imported on 05/12 1 ::: PROJECT BEST",
+      "E-mail 1 - Value": "tunde.bakare@gmail",
+      "Phone 1 - Value": "09154266492/07076596077"
+    },
+    {
+      "First Name": "Zainab Musa",
+      "Middle Name": "",
+      "Last Name": "",
+      "Labels": "Imported on 05/12 1 ::: PROJECT BEST",
+      "E-mail 1 - Value": "zainab.musa@example.org",
+      "Phone 1 - Value": "2.34904E+12"
+    },
+    {
+      "First Name": "Ada Lovelace Duplicate",
+      "Middle Name": "",
+      "Last Name": "",
+      "Labels": "Imported on 05/12 1 ::: PROJECT BEST",
+      "E-mail 1 - Value": "ada.lovelace@example.com",
+      "Phone 1 - Value": "08099990000"
+    },
+    {
+      "First Name": "No Contact Info",
+      "Middle Name": "",
+      "Last Name": "",
+      "Labels": "Imported on 05/12 1 ::: PROJECT BEST",
+      "E-mail 1 - Value": "No need",
+      "Phone 1 - Value": "Nill"
+    }
+  ]
+}

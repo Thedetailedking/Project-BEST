@@ -1,0 +1,52 @@
+import { readdirSync, readFileSync, statSync } from "node:fs";
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+
+function collectUiFiles(dir: string): string[] {
+  const results: string[] = [];
+  for (const entry of readdirSync(dir)) {
+    const fullPath = join(dir, entry);
+    const stat = statSync(fullPath);
+    if (stat.isDirectory()) {
+      results.push(...collectUiFiles(fullPath));
+    } else if (fullPath.endsWith(".tsx") || fullPath.endsWith(".ts")) {
+      results.push(fullPath);
+    }
+  }
+  return results;
+}
+
+describe("UI craft structural guard (context/ui-rules.md)", () => {
+  it("forbids invalid transition-[...,colors], transition-all, scale-0, ease-in, and native select/dialogs", () => {
+    const uiFiles = [
+      ...collectUiFiles(join(process.cwd(), "src", "app")),
+      ...collectUiFiles(join(process.cwd(), "src", "components")),
+    ];
+    expect(uiFiles.length).toBeGreaterThan(0);
+
+    const forbiddenPatterns: Array<{ label: string; regex: RegExp }> = [
+      {
+        label: "invalid Tailwind arbitrary transition property 'colors'",
+        regex: /transition-\[[^\]]*\bcolors\b[^\]]*\]/,
+      },
+      { label: "transition-all", regex: /\btransition-all\b/ },
+      { label: "scale-0 entrance", regex: /\bscale-0\b/ },
+      { label: "ease-in timing", regex: /\bease-in\b(?!-out)/ },
+      { label: "native <select>", regex: /<select[\s>]/ },
+      { label: "native window dialog", regex: /\bwindow\.(alert|confirm|prompt)\s*\(/ },
+    ];
+
+    for (const file of uiFiles) {
+      const source = readFileSync(file, "utf8");
+      for (const { label, regex } of forbiddenPatterns) {
+        expect(source, `${file} must not contain ${label}`).not.toMatch(regex);
+      }
+    }
+
+    const globalsCss = readFileSync(
+      join(process.cwd(), "src", "app", "globals.css"),
+      "utf8",
+    );
+    expect(globalsCss).toContain('@import "tailwindcss" source("../");');
+  });
+});

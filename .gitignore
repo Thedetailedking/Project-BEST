@@ -1,0 +1,19 @@
+# Graphify local AST cache (regenerated locally at 0 token cost)
+graphify-out/
+
+# Dependencies & build artifacts
+node_modules/
+.next/
+dist/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+
+# Environment & secrets (never commit)
+.env
+.env.*
+!.env.example
+
+# OS & editor files
+.DS_Store
+Thumbs.db

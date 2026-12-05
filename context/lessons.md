@@ -1,0 +1,38 @@
+# B.E.S.T Event Hub — Confirmed Engineering Lessons
+
+> **Living Ledger — Starts Empty on Day 0 (Managed by `/graph`, `/diagnose`, `/review` & `/remember rule`)**
+>
+> Captures reusable, evidence-backed lessons discovered when fixing real defects, failed verification loops, or repeated user corrections—backing the **Compounding Trust Ratchet** so **B.E.S.T Event Hub** gets mechanically more reliable over time.
+
+---
+
+## Rules for Recording Lessons
+1. **Encode in Structure First:** Whenever a mistake can be prevented mechanically (type/schema constraint, lint rule, shared wrapper primitive, or automated test), implement the structural guard **first** and cite it below. Use prose alone only when human judgment is genuinely required.
+2. **Evidence Required:** Record lessons only from real defects, failed `/review` checks, environment gotchas, or explicit user corrections—keep speculative advice and chat transcripts out.
+3. **Promote Global Rules to Owning Files:** Update `context/architecture.md`, `context/code-standards.md`, or `context/ui-rules.md` when a lesson changes permanent standards, and prune entries whose underlying code no longer exists.
+
+## Entry Format
+
+```markdown
+### [Short Lesson Title]
+- **Rule:** [Concrete positive rule or check to enforce]
+- **Evidence:** [Exact bug, regression, or user correction that triggered this]
+- **Structural Guard:** [Type, schema, lint rule, wrapper, or test file enforcing this—or "Judgment-only"]
+- **Applies To:** [Specific files, routes, components, or provider integrations]
+```
+
+---
+
+## Recorded Lessons
+
+### Convex `ctx.db.patch` Retains Omitted Optional Fields on Full-Row Syncs
+- **Rule:** When syncing authoritative external rows (e.g., Google Sheets → Convex) where omitted optional keys represent cleared or newly invalid fields, use `ctx.db.replace(id, buildFullDocument(...))` (preserving `created_at`) rather than shallow `ctx.db.patch(id, partialRow)`, so cleared fields cannot survive as stale DB state.
+- **Evidence:** Phase 1 `/review` caught that `ctx.db.patch` left stale `normalized_email` and `referrer` values in Convex when a participant's email was updated to `"NILL"` or optional columns were cleared.
+- **Structural Guard:** `buildParticipantDocument` + `ctx.db.replace` in `convex/sync.ts`, verified by the update-and-clear regression test in `tests/convex-sync.test.ts`.
+- **Applies To:** `convex/sync.ts`, future Convex upsert mutations (`convex/`).
+
+### Tailwind v4 Arbitrary Transition Lists Cannot Use Shorthand `colors` & Touch Controls Require `44px` Floor
+- **Rule:** Never write `transition-[transform,colors]` (Tailwind's `colors` is a utility shorthand, not a CSS property name—use `transition-[transform,color,background-color,border-color]`). Enforce `h-11` / `min-h-11` (`>= 44px`) on all mobile buttons, tabs, and icon toggles, and initialize `ThemeProvider` to a deterministic SSR value before syncing DOM theme state in `useEffect`.
+- **Evidence:** Phase 2 `/review` caught `.transition-\[transform\,colors\]` emitting invalid `transition-property: transform, colors`, `36px` (`h-9`) tabs/toggles on `/sign-in`, and light-mode contrast/hydration risk in `BrandMark` and `ThemeProvider`.
+- **Structural Guard:** `tests/ui-craft-guard.test.ts` scans `src/app/` and `src/components/` for invalid `transition-[...,colors]`, `transition-all`, `scale-0`, `ease-in`, raw `<select>`, and `window.alert|confirm|prompt`.
+- **Applies To:** `src/app/**`, `src/components/**`, `tests/ui-craft-guard.test.ts`.
