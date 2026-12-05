@@ -5,7 +5,13 @@ import {
   mutationGeneric,
   queryGeneric,
 } from "convex/server";
-import { v } from "convex/values";
+import { v, type GenericId } from "convex/values";
+import {
+  buildAutomationIdempotencyKey,
+  computeScheduledForMs,
+  getAutomationOccurrenceKey,
+} from "../src/features/automations/schedule.js";
+import { matchesAudienceFilter } from "../src/features/campaigns/audience.js";
 import { decideSyncAction } from "../src/features/sync/conflict.js";
 import type schema from "./schema.js";
 import { requireAuthorizedUser } from "./users.js";
@@ -91,6 +97,19 @@ export const upsertParticipantsBatch = mutation({
     const failedCount = args.row_errors.length;
     const errors = [...args.row_errors];
     const now = Date.now();
+    const newlyCreatedParticipants: Array<{
+      _id: GenericId<"participants">;
+      full_name: string;
+      first_name?: string;
+      email?: string;
+      normalized_email?: string;
+      email_status: "valid" | "missing" | "invalid";
+      origin: "sheet" | "walk_in";
+      registration_source?: string;
+      team_department?: string;
+      referrer?: string;
+      consent_marketing?: boolean;
+    }> = [];
 
     for (const row of args.participants) {
       const existing = await ctx.db
@@ -141,7 +160,23 @@ export const upsertParticipantsBatch = mutation({
       }
 
       if (action === "create") {
-        await ctx.db.insert("participants", buildParticipantDocument(row, possibleDuplicateId, now, now));
+        const participantId = await ctx.db.insert(
+          "participants",
+          buildParticipantDocument(row, possibleDuplicateId, now, now),
+        );
+        newlyCreatedParticipants.push({
+          _id: participantId,
+          full_name: row.full_name,
+          first_name: row.first_name,
+          email: row.email,
+          normalized_email: row.normalized_email,
+          email_status: row.email_status,
+          origin: row.origin,
+          registration_source: row.registration_source,
+          team_department: row.team_department,
+          referrer: row.referrer,
+          consent_marketing: row.consent_marketing,
+        });
         createdCount += 1;
       } else if (existing !== null) {
         // Use full document replacement (preserving created_at) so cleared optional Sheet fields are removed rather than retained by shallow patch().
@@ -150,6 +185,71 @@ export const upsertParticipantsBatch = mutation({
           buildParticipantDocument(row, possibleDuplicateId, now, existing.created_at),
         );
         updatedCount += 1;
+      }
+    }
+
+    // Enroll only brand-new registrants into active registration automations so repeat syncs never duplicate sends.
+    if (newlyCreatedParticipants.length > 0) {
+      const [welcomeFlows, confirmationFlows] = await Promise.all([
+        ctx.db
+          .query("automations")
+          .withIndex("by_trigger_active", (q) =>
+            q.eq("trigger_type", "registration_welcome").eq("active", true),
+          )
+          .collect(),
+        ctx.db
+          .query("automations")
+          .withIndex("by_trigger_active", (q) =>
+            q.eq("trigger_type", "registration_confirmation").eq("active", true),
+          )
+          .collect(),
+      ]);
+
+      const activeRegistrationFlows = [...welcomeFlows, ...confirmationFlows];
+      for (const automation of activeRegistrationFlows) {
+        const scheduledFor = computeScheduledForMs({
+          triggerType: automation.trigger_type,
+          offsetMinutes: automation.offset_minutes,
+          registeredAtMs: now,
+        });
+        if (scheduledFor === null) continue;
+        const occurrenceKey = getAutomationOccurrenceKey(automation.trigger_type);
+
+        for (const participant of newlyCreatedParticipants) {
+          if (!matchesAudienceFilter(participant, automation.audience_filter)) {
+            continue;
+          }
+          const idempotencyKey = buildAutomationIdempotencyKey({
+            automationId: automation._id,
+            participantId: participant._id,
+            triggerType: automation.trigger_type,
+          });
+          const existingExec = await ctx.db
+            .query("automation_executions")
+            .withIndex("by_idempotency_key", (q) => q.eq("idempotency_key", idempotencyKey))
+            .unique();
+          if (existingExec !== null) {
+            continue;
+          }
+
+          await ctx.db.insert("automation_executions", {
+            automation_id: automation._id,
+            participant_id: participant._id,
+            trigger_type: automation.trigger_type,
+            occurrence_key: occurrenceKey,
+            idempotency_key: idempotencyKey,
+            ...(participant.email ? { recipient_email: participant.email } : {}),
+            ...(participant.normalized_email
+              ? { normalized_email: participant.normalized_email }
+              : {}),
+            status: "pending",
+            scheduled_for: scheduledFor,
+            attempts: 0,
+            max_attempts: automation.max_attempts,
+            created_at: now,
+            updated_at: now,
+          });
+        }
       }
     }
 

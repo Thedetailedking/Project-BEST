@@ -10,6 +10,18 @@
 
 ## Current Status
 
+- **Phase 6 — Automations (Complete & Verified 2026-12-06):**
+  - **Implemented Scope (`convex/`, `src/features/automations/`, `src/components/`, `src/app/automations/page.tsx`, `vitest.config.ts`, `tests/`):**
+    - Built pure automation schemas, IANA timezone validation, deterministic `auto:<automationId>:<participantId>:<occurrence>` idempotency keys, trigger-offset validation, timezone-aware `formatEventDateInTimezone`, and exponential backoff helpers (`src/features/automations/{schemas,schedule,convexRef}.ts`).
+    - Added `event_settings`, `automations`, `automation_executions`, and `email_logs.automation_id` to `convex/schema.ts`; implemented server-authorized `listAutomationWorkspace`, `saveEventSettings` (`settings:manage`), `saveAutomation`, `setAutomationActive`, `deleteAutomation`, `retryFailedAutomationExecutions`, and internal `claimDueExecutions` / `recordAutomationBatchOutcomes` (`convex/automationsMutations.ts`), plus `convex/crons.ts` (`process-due-automations` 1-minute interval), Node sweep actions `processDueAutomations` & `runDueAutomationsNow` (`convex/automations.ts`, re-exported via `convex/functions.ts`), new-registrant-only sync enrollment (`convex/sync.ts`), and `STATUS_RANK` webhook rollup (`convex/emailMutations.ts`).
+    - Built `/automations` (`src/app/automations/page.tsx`, `src/components/AutomationsView.tsx`) and gated `"Automations"` navigation on `"automations:manage"` in `src/components/AppShell.tsx` (custom `@headlessui/react` controls, event schedule/timezone editor, active toggle, execution history filter, and manual retry controls).
+    - Locked in `Bound Convex .lte() Index Queries on Optional Numeric Fields Above Zero` in `context/lessons.md` + 55-exhausted-row starvation regression test in `tests/convex-automations.test.ts`.
+  - **Verification Evidence (Confirmed):**
+    - `pnpm tsc --noEmit` → passed (`0` errors); `pnpm lint` → passed (`0` errors/warnings).
+    - `pnpm test:coverage` → `17` test files, `51/51` tests passed (`88.32%` statements / `72.19%` branch / `94.19%` functions / `88.65%` lines; `src/features/automations/*`: `100%`, `convex/crons.ts`: `100%`, `convex/automations.ts`: `86.84%`, `convex/automationsMutations.ts`: `86.9%`).
+    - `pnpm build` → Next.js `16.5.0` Turbopack compiled `/automations` and all 14 routes + Proxy.
+    - `graphify update .` → synced (`1301` nodes, `2205` edges) and verified via `graphify query "processDueAutomations"`; independent `/review` returned **`PASS`** (`.graph/runs/phase-6-automations.md`).
+
 - **Phase 5 — Campaigns & Templates (Complete & Verified 2026-12-05):**
   - **Implemented Scope (`convex/`, `src/features/campaigns/`, `src/features/email/adapter.ts`, `src/components/`, `src/app/campaigns/page.tsx`, `vitest.config.ts`, `tests/`):**
     - Built pure domain validation, template rendering/escaping with safe fallbacks (`first_name`, `full_name`, `event_name`, `event_date`, `event_venue`), unresolved `{{...}}` rejection, and deduplicated audience resolution (`src/features/campaigns/{schemas,template,audience,convexRef}.ts`), plus chunked `<= 100` `sendBatchViaResend` (`batchValidation: "permissive"`) and `replyTo` support in `src/features/email/adapter.ts`.

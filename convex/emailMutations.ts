@@ -272,6 +272,7 @@ export const recordEmailAttempt = internalMutation({
     normalizedEmail: v.string(),
     participantId: v.optional(v.id("participants")),
     campaignId: v.optional(v.id("campaigns")),
+    automationId: v.optional(v.id("automations")),
     kind: vEmailLogKind,
     subject: v.string(),
     fromAddress: v.string(),
@@ -291,6 +292,7 @@ export const recordEmailAttempt = internalMutation({
       normalized_email: args.normalizedEmail,
       ...(args.participantId ? { participant_id: args.participantId } : {}),
       ...(args.campaignId ? { campaign_id: args.campaignId } : {}),
+      ...(args.automationId ? { automation_id: args.automationId } : {}),
       kind: args.kind,
       subject: args.subject,
       from_address: args.fromAddress,
@@ -427,6 +429,29 @@ export const recordResendWebhookEvent = internalMutation({
           failed_count: summary.failed_count,
           updated_at: now,
         });
+      }
+
+      if (args.nextStatus !== "queued") {
+        const matchingExecutions = await ctx.db
+          .query("automation_executions")
+          .withIndex("by_provider_message_id", (q) =>
+            q.eq("provider_message_id", args.providerMessageId),
+          )
+          .collect();
+        for (const execution of matchingExecutions) {
+          const currentRank =
+            execution.status in STATUS_RANK
+              ? STATUS_RANK[execution.status as keyof typeof STATUS_RANK]
+              : 0;
+          if (STATUS_RANK[args.nextStatus] < currentRank) {
+            continue;
+          }
+          await ctx.db.patch("automation_executions", execution._id, {
+            status: args.nextStatus,
+            ...(args.note ? { last_error: args.note } : {}),
+            updated_at: now,
+          });
+        }
       }
     }
 

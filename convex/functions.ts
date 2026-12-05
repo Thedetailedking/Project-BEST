@@ -46,3 +46,12 @@ export {
   saveCampaignDraft,
   saveTemplate,
 } from "./campaignsMutations.js";
+export { runDueAutomationsNow } from "./automations.js";
+export {
+  deleteAutomation,
+  listAutomationWorkspace,
+  retryFailedAutomationExecutions,
+  saveAutomation,
+  saveEventSettings,
+  setAutomationActive,
+} from "./automationsMutations.js";

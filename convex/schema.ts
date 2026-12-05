@@ -105,6 +105,7 @@ export default defineSchema({
     normalized_email: v.string(),
     participant_id: v.optional(v.id("participants")),
     campaign_id: v.optional(v.id("campaigns")),
+    automation_id: v.optional(v.id("automations")),
     kind: v.union(
       v.literal("test"),
       v.literal("campaign"),
@@ -133,6 +134,7 @@ export default defineSchema({
     .index("by_provider_message_id", ["provider_message_id"])
     .index("by_idempotency_key", ["idempotency_key"])
     .index("by_campaign_id", ["campaign_id"])
+    .index("by_automation_id", ["automation_id"])
     .index("by_created_at", ["created_at"]),
 
   email_templates: defineTable({
@@ -247,4 +249,84 @@ export default defineSchema({
   })
     .index("by_token_hash", ["token_hash"])
     .index("by_user_id", ["user_id"]),
+
+  event_settings: defineTable({
+    key: v.literal("default"),
+    event_name: v.string(),
+    event_start_at: v.number(),
+    event_timezone: v.string(),
+    event_venue: v.string(),
+    updated_by: v.id("users"),
+    updated_at: v.number(),
+  }).index("by_key", ["key"]),
+
+  automations: defineTable({
+    name: v.string(),
+    trigger_type: v.union(
+      v.literal("registration_welcome"),
+      v.literal("registration_confirmation"),
+      v.literal("pre_event_reminder"),
+      v.literal("post_event_thank_you"),
+    ),
+    offset_minutes: v.number(),
+    template_id: v.id("email_templates"),
+    reply_to: v.optional(v.string()),
+    audience_filter: v.object({
+      origin: v.optional(v.union(v.literal("all"), v.literal("sheet"), v.literal("walk_in"))),
+      registration_source: v.optional(v.string()),
+      team_department: v.optional(v.string()),
+      referrer: v.optional(v.string()),
+      only_consented: v.optional(v.boolean()),
+    }),
+    active: v.boolean(),
+    max_attempts: v.number(),
+    created_by: v.id("users"),
+    updated_by: v.id("users"),
+    created_at: v.number(),
+    updated_at: v.number(),
+  })
+    .index("by_active", ["active"])
+    .index("by_trigger_active", ["trigger_type", "active"]),
+
+  automation_executions: defineTable({
+    automation_id: v.id("automations"),
+    participant_id: v.id("participants"),
+    trigger_type: v.union(
+      v.literal("registration_welcome"),
+      v.literal("registration_confirmation"),
+      v.literal("pre_event_reminder"),
+      v.literal("post_event_thank_you"),
+    ),
+    occurrence_key: v.string(),
+    idempotency_key: v.string(),
+    recipient_email: v.optional(v.string()),
+    normalized_email: v.optional(v.string()),
+    status: v.union(
+      v.literal("pending"),
+      v.literal("processing"),
+      v.literal("sent"),
+      v.literal("delivered"),
+      v.literal("delivery_delayed"),
+      v.literal("bounced"),
+      v.literal("complained"),
+      v.literal("blocked_suppressed"),
+      v.literal("failed"),
+      v.literal("cancelled"),
+    ),
+    scheduled_for: v.number(),
+    attempts: v.number(),
+    max_attempts: v.number(),
+    next_retry_at: v.optional(v.number()),
+    provider_message_id: v.optional(v.string()),
+    last_error: v.optional(v.string()),
+    last_attempt_at: v.optional(v.number()),
+    sent_at: v.optional(v.number()),
+    created_at: v.number(),
+    updated_at: v.number(),
+  })
+    .index("by_idempotency_key", ["idempotency_key"])
+    .index("by_automation_status", ["automation_id", "status"])
+    .index("by_status_scheduled_for", ["status", "scheduled_for"])
+    .index("by_status_next_retry", ["status", "next_retry_at"])
+    .index("by_provider_message_id", ["provider_message_id"]),
 });

@@ -7,6 +7,7 @@ import { useQuery } from "convex/react";
 import { useAuthActions } from "@convex-dev/auth/react";
 import {
   Activity,
+  Clock,
   LogOut,
   Mail,
   RefreshCw,
@@ -83,10 +84,16 @@ export function AppShell({ loadingSkeleton, children }: AppShellProps) {
     currentUser !== null &&
     currentUser.permissions.includes("campaigns:manage");
 
+  const canManageAutomations =
+    currentUser !== undefined &&
+    currentUser !== null &&
+    currentUser.permissions.includes("automations:manage");
+
   const navItems = [
     { href: "/", label: "Overview", icon: Activity, visible: true },
     { href: "/participants", label: "Participants", icon: Users, visible: true },
     { href: "/campaigns", label: "Campaigns", icon: Send, visible: canManageEmail },
+    { href: "/automations", label: "Automations", icon: Clock, visible: canManageAutomations },
     { href: "/email", label: "Email", icon: Mail, visible: canManageEmail },
     { href: "/sync", label: "Sync Logs", icon: RefreshCw, visible: canReadSync },
   ].filter((item) => item.visible);

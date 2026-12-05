@@ -48,3 +48,9 @@
 - **Evidence:** Phase 5 `/review` caught that `ctx.db.patch` with conditional `...(item.errorMessage ? ... : {})` preserved attempt-1 `error_message` on successfully retried `campaign_recipients` rows (and `last_error` on `campaigns`), and that deleting a template left existing drafts holding a dangling `template_id`.
 - **Structural Guard:** Explicit `error_message: undefined` / `last_error: undefined` patches and draft unlinking in `convex/campaignsMutations.ts`, backed by regression assertions in `tests/convex-campaigns.test.ts`.
 - **Applies To:** `convex/campaignsMutations.ts`, `src/components/CampaignsView.tsx`, and future Phase 6 automation retry mutations.
+
+### Bound Convex `.lte()` Index Queries on Optional Numeric Fields Above Zero
+- **Rule:** Whenever querying a Convex index with an upper bound on an optional numeric/timestamp field (e.g., `.lte("next_retry_at", now)`), always add `.gt("next_retry_at", 0)` so documents where the field is `undefined` (which sort before numbers in Convex B-trees) cannot fill `.take(limit)` and starve active records.
+- **Evidence:** Phase 6 `/review` caught that exhausted `automation_executions` rows (`next_retry_at: undefined`) sorted ahead of retryable rows in `by_status_next_retry` and could starve automatic retries under `.take(batchLimit)`.
+- **Structural Guard:** `.gt("next_retry_at", 0).lte("next_retry_at", now)` in `convex/automationsMutations.ts:claimDueExecutions` + `55` exhausted-row starvation regression test in `tests/convex-automations.test.ts`.
+- **Applies To:** `convex/automationsMutations.ts` and all future Convex `.withIndex` range queries on optional timestamps.
