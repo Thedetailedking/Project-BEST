@@ -261,4 +261,93 @@ describe("Convex Auth v2 & server-side RBAC integration", () => {
     });
     expect(signIn.status).toBe("complete");
   });
+
+  it("resets staff password via internal resetStaffPassword, revokes prior sessions, and logs audit entry", async () => {
+    const t = createAuthTestConvex();
+    process.env.CONVEX_CLOUD_URL = "https://some-deployment.convex.cloud";
+
+    const seedSuperAdminRef = makeFunctionReference<
+      "mutation",
+      { email: string; name: string; password: string },
+      { userId: string }
+    >("users:seedSuperAdmin") as unknown as FunctionReference<
+      "mutation",
+      "public",
+      { email: string; name: string; password: string },
+      { userId: string }
+    >;
+
+    const resetStaffPasswordRef = makeFunctionReference<
+      "mutation",
+      { email: string; newPassword: string },
+      { userId: string }
+    >("users:resetStaffPassword") as unknown as FunctionReference<
+      "mutation",
+      "public",
+      { email: string; newPassword: string },
+      { userId: string }
+    >;
+
+    await t.mutation(seedSuperAdminRef, {
+      email: "cli-lead@best.org",
+      name: "CLI Founder",
+      password: "OldPassword!2026",
+    });
+
+    const firstSignIn = await t.mutation(authUsersApi.auth.signInWithEmailPassword, {
+      email: "cli-lead@best.org",
+      password: "OldPassword!2026",
+    });
+    if (firstSignIn.status !== "complete") {
+      throw new Error("Expected initial sign-in to succeed");
+    }
+    const oldSessionClient = t.withIdentity(sessionIdentity(firstSignIn.tokens));
+    expect(await oldSessionClient.query(authUsersApi.auth.isAuthenticated, {})).toBe(true);
+
+    // Rejects unknown email and weak/whitespace passwords cleanly.
+    await expect(
+      t.mutation(resetStaffPasswordRef, {
+        email: "missing@best.org",
+        newPassword: "NewStrongPassword!2026",
+      }),
+    ).rejects.toThrow(/Staff account not found/i);
+
+    await expect(
+      t.mutation(resetStaffPasswordRef, {
+        email: "cli-lead@best.org",
+        newPassword: "short",
+      }),
+    ).rejects.toThrow(/at least 10 characters/i);
+
+    // Valid reset updates credentials, revokes prior sessions, and records audit entry.
+    await t.mutation(resetStaffPasswordRef, {
+      email: "CLI-Lead@Best.org",
+      newPassword: "NewStrongPassword!2026",
+    });
+
+    expect(await oldSessionClient.query(authUsersApi.auth.isAuthenticated, {})).toBe(false);
+
+    expect(
+      await t.mutation(authUsersApi.auth.signInWithEmailPassword, {
+        email: "cli-lead@best.org",
+        password: "OldPassword!2026",
+      }),
+    ).toEqual({
+      status: "error",
+      userError: { error: "INVALID_CREDENTIALS" },
+    });
+
+    const newSignIn = await t.mutation(authUsersApi.auth.signInWithEmailPassword, {
+      email: "cli-lead@best.org",
+      password: "NewStrongPassword!2026",
+    });
+    expect(newSignIn.status).toBe("complete");
+    if (newSignIn.status !== "complete") {
+      throw new Error("Expected post-reset sign-in to succeed");
+    }
+
+    const freshClient = t.withIdentity(sessionIdentity(newSignIn.tokens));
+    const logs = await freshClient.query(authUsersApi.users.listRecentAuditLogs, { limit: 10 });
+    expect(logs.map((entry) => entry.action)).toContain("user.password_reset");
+  });
 });

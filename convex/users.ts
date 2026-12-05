@@ -471,3 +471,79 @@ export const seedSuperAdmin = internalMutation({
     return { userId };
   },
 });
+
+/**
+ * Operator-only break-glass password reset invoked via Convex CLI/Dashboard
+ * before Phase 4 email recovery (Resend) is available. Revokes all active sessions.
+ */
+export const resetStaffPassword = internalMutation({
+  args: {
+    email: v.string(),
+    newPassword: v.string(),
+  },
+  returns: v.object({ userId: v.id("users") }),
+  handler: async (ctx, args) => {
+    const normalizedEmail = normalizeAuthEmail(args.email);
+    if (normalizedEmail === null) {
+      throw new ConvexError({ code: "INVALID_EMAIL", message: "Valid email is required." });
+    }
+
+    const user = await ctx.db
+      .query("users")
+      .withIndex("by_email", (q) => q.eq("email", normalizedEmail))
+      .unique();
+    if (user === null) {
+      throw new ConvexError({ code: "USER_NOT_FOUND", message: "Staff account not found." });
+    }
+
+    if (args.newPassword.trim() !== args.newPassword) {
+      throw new ConvexError({
+        code: "INVALID_PASSWORD",
+        message: "Password must not start or end with whitespace.",
+      });
+    }
+    if (args.newPassword.length < DEFAULT_MIN_PASSWORD_LENGTH) {
+      throw new ConvexError({
+        code: "INVALID_PASSWORD",
+        message: `Password must be at least ${DEFAULT_MIN_PASSWORD_LENGTH} characters long.`,
+      });
+    }
+    if (args.newPassword.length > 128) {
+      throw new ConvexError({
+        code: "INVALID_PASSWORD",
+        message: "Password must be 128 characters or fewer.",
+      });
+    }
+
+    const passwordResult = await ctx.runMutation(
+      passwordComponent.public._internal_dangerous_setPassword,
+      {
+        userId: user._id,
+        password: args.newPassword,
+        minimumLength: DEFAULT_MIN_PASSWORD_LENGTH,
+      },
+    );
+    if (!passwordResult.success) {
+      throw new ConvexError({
+        code: "INVALID_PASSWORD",
+        detail: passwordResult.userError,
+      });
+    }
+
+    await revokeAllUserSessions(ctx, user._id);
+    await ctx.db.patch("users", user._id, {
+      updated_at: Date.now(),
+    });
+
+    await writeAuditLog(ctx, {
+      actor_user_id: user._id,
+      actor_role: user.role,
+      action: "user.password_reset",
+      target_type: "user",
+      target_id: user._id,
+      metadata: { source: "cli_reset", email: normalizedEmail },
+    });
+
+    return { userId: user._id };
+  },
+});
