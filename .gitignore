@@ -17,3 +17,6 @@ next-env.d.ts
 # OS & editor files
 .DS_Store
 Thumbs.db
+
+# Vercel
+.vercel
