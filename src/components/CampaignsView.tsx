@@ -20,6 +20,7 @@ import {
 import { AppShell, type ActiveStaffSession } from "@/components/AppShell";
 import { CustomSelect, type SelectOption } from "@/components/ui/CustomSelect";
 import { DetailDialog } from "@/components/ui/DetailDialog";
+import { KpiStripSkeleton, PageSkeleton } from "@/components/ui/PageSkeleton";
 import { campaignsApi } from "@/features/campaigns/convexRef";
 import {
   DEFAULT_EVENT_CONTEXT,
@@ -139,7 +140,7 @@ function CampaignStatusBadge({ status }: { status: CampaignStatus | RecipientOut
 
   return (
     <span
-      className={`inline-flex items-center rounded-md border px-2 py-0.5 font-mono text-[11px] font-medium ${styles}`}
+      className={`inline-flex shrink-0 items-center rounded-md border px-2 py-0.5 font-mono text-[11px] font-medium whitespace-nowrap ${styles}`}
     >
       {status.replaceAll("_", " ")}
     </span>
@@ -523,15 +524,15 @@ function CampaignsContent({ user }: { user: ActiveStaffSession }) {
         <div className="flex flex-wrap items-center gap-2">
           <Link
             href="/email"
-            className="inline-flex h-11 items-center gap-2 rounded-lg border border-[var(--hairline-strong)] bg-[var(--surface)] px-3.5 text-sm font-medium text-[var(--body)] transition-[transform,color,border-color] duration-150 active:scale-[0.97] [@media(hover:hover)_and_(pointer:fine)]:hover:border-[var(--muted)] [@media(hover:hover)_and_(pointer:fine)]:hover:text-[var(--ink)]"
+            className="inline-flex h-11 shrink-0 items-center gap-2 rounded-lg border border-[var(--hairline-strong)] bg-[var(--surface)] px-3.5 text-sm font-medium whitespace-nowrap text-[var(--body)] transition-[transform,color,border-color] duration-150 active:scale-[0.97] [@media(hover:hover)_and_(pointer:fine)]:hover:border-[var(--muted)] [@media(hover:hover)_and_(pointer:fine)]:hover:text-[var(--ink)]"
           >
-            <Mail className="h-4 w-4 text-[var(--muted)]" strokeWidth={1.75} />
+            <Mail className="h-4 w-4 shrink-0 text-[var(--muted)]" strokeWidth={1.75} />
             <span>Suppressions & Logs</span>
           </Link>
           <button
             type="button"
             onClick={activeTab === "campaigns" ? openNewCampaign : openNewTemplate}
-            className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-[var(--primary)] px-4 text-sm font-medium text-[var(--on-primary)] transition-[transform,background-color] duration-150 active:scale-[0.97] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-[var(--primary-hover)]"
+            className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-lg bg-[var(--primary)] px-4 text-sm font-medium whitespace-nowrap text-[var(--on-primary)] transition-[transform,background-color] duration-150 active:scale-[0.97] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-[var(--primary-hover)]"
           >
             <Plus className="h-4 w-4" strokeWidth={1.75} />
             <span>{activeTab === "campaigns" ? "New campaign" : "New template"}</span>
@@ -558,18 +559,7 @@ function CampaignsContent({ user }: { user: ActiveStaffSession }) {
       )}
 
       {workspace === undefined ? (
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4" aria-busy="true">
-          {[0, 1, 2, 3].map((slot) => (
-            <div
-              key={slot}
-              className="rounded-xl border border-[var(--hairline)] bg-[var(--surface)] p-4"
-            >
-              <div className="best-skeleton h-3 w-24 rounded" />
-              <div className="best-skeleton mt-3 h-7 w-16 rounded" />
-              <div className="best-skeleton mt-2 h-3 w-28 rounded" />
-            </div>
-          ))}
-        </div>
+        <KpiStripSkeleton columns={4} />
       ) : (
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <div className="rounded-xl border border-[var(--hairline)] bg-[var(--surface)] p-4">
@@ -1357,5 +1347,9 @@ function CampaignsContent({ user }: { user: ActiveStaffSession }) {
 }
 
 export function CampaignsView() {
-  return <AppShell>{(user) => <CampaignsContent user={user} />}</AppShell>;
+  return (
+    <AppShell loadingSkeleton={<PageSkeleton variant="split" label="Loading campaigns" />}>
+      {(user) => <CampaignsContent user={user} />}
+    </AppShell>
+  );
 }

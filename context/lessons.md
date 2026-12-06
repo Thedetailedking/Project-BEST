@@ -60,3 +60,9 @@
 - **Evidence:** Phase 7 live deployment passed Next.js `/api/checkin` HMAC verification against Vercel env, then threw `500 Uncaught ConvexError: {"code":"UNAUTHORIZED_WRITEBACK","message":"Server sync secret is not configured"}` because `SYNC_SHARED_SECRET` had not been set in `moonlit-pika-99` Convex env.
 - **Structural Guard:** `apps-script/README.md` setup checklist + missing-secret rejection coverage in `tests/convex-checkin.test.ts`.
 - **Applies To:** `convex/checkinActions.ts`, `src/app/api/checkin/route.ts`, `apps-script/README.md`, and any future signed Next.js-to-Convex action bridge.
+
+### Verify Platform-Valid Cron Intervals & Guard Navigation Shell Against Hydration Pop-In
+- **Rule:** Never pass unsupported `ClockTriggerBuilder.everyMinutes(n)` values (Google Apps Script strictly restricts `n` to `1, 5, 10, 15, or 30`; prefer `5` on consumer `@gmail.com` accounts to avoid the `90 min/day` cumulative trigger quota), and never render a partial subset of nav links during auth hydration (`currentUser === undefined`)—render uniform skeleton nav pills + single-line `whitespace-nowrap` controls backed by static tests.
+- **Evidence:** Phase 7 UI/Apps Script audit caught `everyMinutes(2)` in `apps-script/Code.gs`, reload nav flash (`Overview` + `Participants` jumping to 7 tabs), crammed mobile bottom bar without a `More` drawer, and light-theme `--canvas`/`--surface` contrast flatness (`#f7f8fa` vs `#ffffff`).
+- **Structural Guard:** Allowed `.everyMinutes(...)` set assertion in `tests/apps-script-contract.test.ts`, plus light-mode token, `white-space: nowrap`, pill badge, `icon.svg`, and `loading.tsx` assertions in `tests/ui-craft-guard.test.ts`.
+- **Applies To:** `apps-script/Code.gs`, `src/components/AppShell.tsx`, `src/app/globals.css`, `src/components/ui/PageSkeleton.tsx`, and all view components.

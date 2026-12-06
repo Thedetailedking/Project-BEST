@@ -65,7 +65,8 @@ Every data-driven view, table, drawer, or form must implement all five states ex
   - Use `100dvh` for app shells and full-height drawers (`100svh` for centered auth screens); configure `viewport-fit=cover` + `env(safe-area-inset-bottom)` padding on fixed mobile bars.
   - Set `overscroll-behavior: none` on `html, body` and `overscroll-behavior: contain` inside scrollable modals/drawers.
   - Enforce **`>= 44px` minimum tap target** on all mobile buttons/inputs/row actions and **`>= 16px` font size** on mobile `<input>`/`<textarea>` elements to prevent iOS Safari auto-zoom.
-  - On mobile (`< 768px`), render a fixed bottom navigation / check-in action bar rather than squeezing multi-item desktop top nav links.
+  - On mobile (`< 768px`), render a fixed bottom navigation bar capped at up to 3 primary tabs plus a **`More`** trigger opening a bottom-sheet `@headlessui/react` `Dialog` drawer (`items-end`, `rounded-t-2xl`) for secondary modules and staff controls—never cramming 5+ tabs side-by-side.
+  - Keep every button, nav link, pill, badge, and status tag single-line (`whitespace-nowrap shrink-0` + `@layer base { button, [role="button"] { white-space: nowrap; } }`), wrapping whole items via parent `flex-wrap` rather than splitting text inside controls onto two lines.
 - **Desktop Ergonomics:** Keyboard-first navigation (`Escape` closes active popover/drawer, `Tab` order logical, visible `2px solid var(--primary-ink)` focus rings with `3px` offset), screen-reader-friendly `<th scope="col">` tables with horizontal scroll wrapper (`mtbl-wrap`), and balanced split-pane proportions for campaign preview drawers.
 
 ---

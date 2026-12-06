@@ -57,5 +57,42 @@ describe("UI craft structural guard (context/ui-rules.md)", () => {
       "utf8",
     );
     expect(globalsCss).toContain('@import "tailwindcss" source("../");');
+    expect(globalsCss).toContain("white-space: nowrap;");
+    expect(globalsCss).toContain("--canvas: #eaedf3;");
+    expect(globalsCss).toContain("--canvas-soft: #dfe4ec;");
+    expect(globalsCss).toContain("--surface: #ffffff;");
+
+    const iconSvg = readFileSync(
+      join(process.cwd(), "src", "app", "icon.svg"),
+      "utf8",
+    );
+    expect(iconSvg).toContain("#0033CC");
+    expect(iconSvg).toContain("#FF9900");
+
+    const loadingTsx = readFileSync(
+      join(process.cwd(), "src", "app", "loading.tsx"),
+      "utf8",
+    );
+    expect(loadingTsx).toContain("ShellRouteSkeleton");
+
+    const componentFiles = collectUiFiles(join(process.cwd(), "src", "components"));
+    for (const file of componentFiles) {
+      const source = readFileSync(file, "utf8");
+      const badgeLines = source
+        .split(/\r?\n/)
+        .filter(
+          (line) =>
+            line.includes("rounded-full") &&
+            line.includes("px-") &&
+            !line.includes("best-skeleton") &&
+            !line.includes("h-6 w-11"),
+        );
+      for (const badgeLine of badgeLines) {
+        expect(
+          badgeLine,
+          `${file} pill badge must include whitespace-nowrap`,
+        ).toContain("whitespace-nowrap");
+      }
+    }
   });
 });

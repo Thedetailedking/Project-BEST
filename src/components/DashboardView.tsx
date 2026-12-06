@@ -13,6 +13,7 @@ import {
   Users,
 } from "lucide-react";
 import { AppShell, type ActiveStaffSession } from "@/components/AppShell";
+import { PageSkeleton } from "@/components/ui/PageSkeleton";
 import { participantsApi } from "@/features/participants/convexRef";
 
 function formatTimestamp(epochMs: number): string {
@@ -29,39 +30,7 @@ function DashboardContent({ user }: { user: ActiveStaffSession }) {
   const canReadSync = user.permissions.includes("sync:read");
 
   if (data === undefined) {
-    return (
-      <div className="flex flex-col gap-6" aria-busy="true" aria-label="Loading dashboard">
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {[0, 1, 2, 3].map((slot) => (
-            <div
-              key={slot}
-              className="rounded-xl border border-[var(--hairline)] bg-[var(--surface)] p-4"
-            >
-              <div className="best-skeleton h-3 w-24 rounded" />
-              <div className="best-skeleton mt-3 h-7 w-16 rounded" />
-              <div className="best-skeleton mt-2 h-3 w-32 rounded" />
-            </div>
-          ))}
-        </div>
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-          <div className="rounded-xl border border-[var(--hairline)] bg-[var(--surface)] p-5 lg:col-span-2">
-            <div className="best-skeleton h-5 w-44 rounded" />
-            <div className="mt-4 grid gap-3">
-              <div className="best-skeleton h-11 w-full rounded-lg" />
-              <div className="best-skeleton h-11 w-full rounded-lg" />
-              <div className="best-skeleton h-11 w-full rounded-lg" />
-            </div>
-          </div>
-          <div className="rounded-xl border border-[var(--hairline)] bg-[var(--surface)] p-5">
-            <div className="best-skeleton h-5 w-36 rounded" />
-            <div className="mt-4 grid gap-3">
-              <div className="best-skeleton h-10 w-full rounded-lg" />
-              <div className="best-skeleton h-10 w-full rounded-lg" />
-            </div>
-          </div>
-        </div>
-      </div>
-    );
+    return <PageSkeleton variant="overview" label="Loading dashboard" />;
   }
 
   const { summary, attendance, last_sync, recent_registrations } = data;
@@ -83,7 +52,7 @@ function DashboardContent({ user }: { user: ActiveStaffSession }) {
         <div className="flex flex-wrap items-center gap-2.5">
           {canReadSync && last_sync && (
             <div
-              className={`inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-xs ${
+              className={`inline-flex shrink-0 items-center gap-2 rounded-lg border px-3 py-2 text-xs whitespace-nowrap ${
                 last_sync.is_stale || last_sync.status !== "success"
                   ? "border-[var(--accent-warm)]/40 bg-[var(--accent-warm-surface)] text-[var(--accent-warm-ink)]"
                   : "border-[var(--hairline)] bg-[var(--canvas-soft)] text-[var(--body)]"
@@ -94,7 +63,7 @@ function DashboardContent({ user }: { user: ActiveStaffSession }) {
               ) : (
                 <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[var(--ok)]" strokeWidth={1.75} aria-hidden="true" />
               )}
-              <span className="font-mono">
+              <span className="font-mono whitespace-nowrap">
                 {last_sync.status === "failed"
                   ? "Sync failed"
                   : last_sync.status === "partial"
@@ -109,10 +78,10 @@ function DashboardContent({ user }: { user: ActiveStaffSession }) {
 
           <Link
             href="/participants"
-            className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-[var(--primary)] px-4 text-sm font-medium text-[var(--on-primary)] transition-[transform,color,background-color,border-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.97] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-[var(--primary-hover)]"
+            className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-lg bg-[var(--primary)] px-4 text-sm font-medium whitespace-nowrap text-[var(--on-primary)] transition-[transform,color,background-color,border-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.97] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-[var(--primary-hover)]"
           >
             <span>Open directory</span>
-            <ArrowRight className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+            <ArrowRight className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
           </Link>
         </div>
       </div>
@@ -237,10 +206,10 @@ function DashboardContent({ user }: { user: ActiveStaffSession }) {
 
           <Link
             href="/checkin"
-            className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-lg border border-[var(--hairline-strong)] bg-[var(--canvas-soft)] px-4 text-sm font-medium text-[var(--ink)] transition-[transform,border-color] duration-150 active:scale-[0.97] [@media(hover:hover)_and_(pointer:fine)]:hover:border-[var(--muted)]"
+            className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-lg border border-[var(--hairline-strong)] bg-[var(--canvas-soft)] px-4 text-sm font-medium whitespace-nowrap text-[var(--ink)] transition-[transform,border-color] duration-150 active:scale-[0.97] [@media(hover:hover)_and_(pointer:fine)]:hover:border-[var(--muted)]"
           >
             <span>Open check-in desk</span>
-            <ArrowRight className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+            <ArrowRight className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
           </Link>
         </div>
 
@@ -268,10 +237,10 @@ function DashboardContent({ user }: { user: ActiveStaffSession }) {
             </div>
             <Link
               href="/participants"
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium text-[var(--primary-ink)] transition-colors duration-150 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-[var(--primary-surface)]"
+              className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium whitespace-nowrap text-[var(--primary-ink)] transition-colors duration-150 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-[var(--primary-surface)]"
             >
               <span>View all</span>
-              <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
+              <ArrowRight className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
             </Link>
           </div>
 
@@ -326,7 +295,7 @@ function DashboardContent({ user }: { user: ActiveStaffSession }) {
                       </td>
                       <td className="px-5 py-3.5">
                         <span
-                          className={`inline-flex rounded-full px-2.5 py-0.5 font-mono text-[11px] ${
+                          className={`inline-flex shrink-0 rounded-full px-2.5 py-0.5 font-mono text-[11px] whitespace-nowrap ${
                             row.origin === "walk_in"
                               ? "bg-[var(--accent-warm-surface)] text-[var(--accent-warm-ink)]"
                               : "border border-[var(--hairline-strong)] bg-[var(--canvas-soft)] text-[var(--body)]"
@@ -405,5 +374,9 @@ function DashboardContent({ user }: { user: ActiveStaffSession }) {
 }
 
 export function DashboardView() {
-  return <AppShell>{(user) => <DashboardContent user={user} />}</AppShell>;
+  return (
+    <AppShell loadingSkeleton={<PageSkeleton variant="overview" label="Loading dashboard" />}>
+      {(user) => <DashboardContent user={user} />}
+    </AppShell>
+  );
 }

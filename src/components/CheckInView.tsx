@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { AppShell, type ActiveStaffSession } from "@/components/AppShell";
 import { DetailDialog } from "@/components/ui/DetailDialog";
+import { KpiStripSkeleton, PageSkeleton } from "@/components/ui/PageSkeleton";
 import { SearchInput } from "@/components/ui/SearchInput";
 import { checkinApi } from "@/features/checkin/convexRef";
 import type { WalkInMatch } from "@/features/checkin/matching";
@@ -332,17 +333,7 @@ function CheckInContent({ user }: { user: ActiveStaffSession }) {
 
       {/* 4-Card Attendance Telemetry Row */}
       {stats === undefined ? (
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4" aria-busy="true">
-          {[0, 1, 2, 3].map((slot) => (
-            <div
-              key={slot}
-              className="rounded-xl border border-[var(--hairline)] bg-[var(--surface)] p-4"
-            >
-              <div className="best-skeleton h-3 w-20 rounded" />
-              <div className="best-skeleton mt-3 h-7 w-14 rounded" />
-            </div>
-          ))}
-        </div>
+        <KpiStripSkeleton columns={2} />
       ) : (
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           <div className="rounded-xl border border-[var(--hairline)] bg-[var(--surface)] p-4">
@@ -474,12 +465,12 @@ function CheckInContent({ user }: { user: ActiveStaffSession }) {
                         {item.full_name}
                       </span>
                       {item.origin === "walk_in" && (
-                        <span className="rounded-md border border-[var(--accent-warm)]/40 bg-[var(--accent-warm-surface)] px-2 py-0.5 font-mono text-[11px] font-medium text-[var(--accent-warm-ink)]">
+                        <span className="inline-flex shrink-0 items-center rounded-md border border-[var(--accent-warm)]/40 bg-[var(--accent-warm-surface)] px-2 py-0.5 font-mono text-[11px] font-medium whitespace-nowrap text-[var(--accent-warm-ink)]">
                           Walk-in
                         </span>
                       )}
                       {item.possible_duplicate_of && (
-                        <span className="rounded-md border border-[var(--hairline-strong)] bg-[var(--canvas-soft)] px-2 py-0.5 font-mono text-[11px] text-[var(--muted)]">
+                        <span className="inline-flex shrink-0 items-center rounded-md border border-[var(--hairline-strong)] bg-[var(--canvas-soft)] px-2 py-0.5 font-mono text-[11px] whitespace-nowrap text-[var(--muted)]">
                           Possible duplicate
                         </span>
                       )}
@@ -500,8 +491,8 @@ function CheckInContent({ user }: { user: ActiveStaffSession }) {
                   <div className="flex shrink-0 flex-wrap items-center gap-2">
                     {isCheckedIn ? (
                       <>
-                        <span className="inline-flex h-11 items-center gap-1.5 rounded-lg border border-[var(--ok)]/40 bg-[var(--ok)]/10 px-3.5 text-xs font-medium text-[var(--ok)]">
-                          <UserCheck className="h-4 w-4" strokeWidth={1.75} />
+                        <span className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-lg border border-[var(--ok)]/40 bg-[var(--ok)]/10 px-3.5 text-xs font-medium whitespace-nowrap text-[var(--ok)]">
+                          <UserCheck className="h-4 w-4 shrink-0" strokeWidth={1.75} />
                           <span>Checked in</span>
                         </span>
                         {roster.permissions.can_correct && (
@@ -565,7 +556,7 @@ function CheckInContent({ user }: { user: ActiveStaffSession }) {
                 </div>
                 <div className="flex shrink-0 items-center gap-2">
                   <span
-                    className={`rounded-md border px-2 py-0.5 font-mono text-[11px] font-medium ${
+                    className={`inline-flex shrink-0 items-center rounded-md border px-2 py-0.5 font-mono text-[11px] font-medium whitespace-nowrap ${
                       wb.status === "synced"
                         ? "border-[var(--ok)]/40 bg-[var(--ok)]/10 text-[var(--ok)]"
                         : wb.status === "pending"
@@ -820,5 +811,9 @@ function CheckInContent({ user }: { user: ActiveStaffSession }) {
 }
 
 export function CheckInView() {
-  return <AppShell>{(user) => <CheckInContent user={user} />}</AppShell>;
+  return (
+    <AppShell loadingSkeleton={<PageSkeleton variant="table" label="Loading check-in workspace" />}>
+      {(user) => <CheckInContent user={user} />}
+    </AppShell>
+  );
 }

@@ -17,7 +17,7 @@ function onOpen() {
     .addItem("Full Resync Now", "syncAllRows")
     .addItem("Sync Walk-ins to Sheet", "syncWalkInsToSheet")
     .addSeparator()
-    .addItem("Install 2-Minute Trigger", "installScheduledTrigger")
+    .addItem("Install 5-Minute Auto Trigger", "installScheduledTrigger")
     .addToUi();
 }
 
@@ -56,7 +56,7 @@ function installScheduledTrigger() {
       ScriptApp.deleteTrigger(existing[i]);
     }
   }
-  ScriptApp.newTrigger("syncScheduled").timeBased().everyMinutes(2).create();
+  ScriptApp.newTrigger("syncScheduled").timeBased().everyMinutes(5).create();
 }
 
 function runSync_(triggerType, forceFull) {

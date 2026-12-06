@@ -13,6 +13,7 @@ import {
 import { AppShell, type ActiveStaffSession } from "@/components/AppShell";
 import { CustomSelect } from "@/components/ui/CustomSelect";
 import { DetailDialog } from "@/components/ui/DetailDialog";
+import { PageSkeleton, RowsSkeleton } from "@/components/ui/PageSkeleton";
 import { SearchInput } from "@/components/ui/SearchInput";
 import { participantsApi } from "@/features/participants/convexRef";
 
@@ -173,7 +174,7 @@ function DirectoryContent({ user }: { user: ActiveStaffSession }) {
               Participant Directory
             </h1>
             {result && (
-              <span className="rounded-full border border-[var(--hairline-strong)] bg-[var(--canvas-soft)] px-2.5 py-0.5 font-mono text-xs tabular-nums text-[var(--body)]">
+              <span className="inline-flex shrink-0 items-center rounded-full border border-[var(--hairline-strong)] bg-[var(--canvas-soft)] px-2.5 py-0.5 font-mono text-xs tabular-nums whitespace-nowrap text-[var(--body)]">
                 {result.total_count}
               </span>
             )}
@@ -350,15 +351,7 @@ function DirectoryContent({ user }: { user: ActiveStaffSession }) {
       </section>
 
       {/* Loading Skeleton */}
-      {result === undefined && (
-        <div className="rounded-xl border border-[var(--hairline)] bg-[var(--surface)] p-4" aria-busy="true">
-          <div className="grid gap-3">
-            {[0, 1, 2, 3, 4].map((row) => (
-              <div key={row} className="best-skeleton h-12 w-full rounded-lg" />
-            ))}
-          </div>
-        </div>
-      )}
+      {result === undefined && <RowsSkeleton rows={5} />}
 
       {/* Empty State */}
       {result && result.items.length === 0 && (
@@ -434,7 +427,7 @@ function DirectoryContent({ user }: { user: ActiveStaffSession }) {
                     <td className="px-4 py-3.5">
                       <div className="flex flex-wrap gap-1.5">
                         <span
-                          className={`inline-flex rounded-full px-2 py-0.5 font-mono text-[11px] ${
+                          className={`inline-flex shrink-0 rounded-full px-2 py-0.5 font-mono text-[11px] whitespace-nowrap ${
                             item.origin === "walk_in"
                               ? "bg-[var(--accent-warm-surface)] text-[var(--accent-warm-ink)]"
                               : "border border-[var(--hairline-strong)] bg-[var(--canvas-soft)] text-[var(--body)]"
@@ -443,8 +436,8 @@ function DirectoryContent({ user }: { user: ActiveStaffSession }) {
                           {item.origin}
                         </span>
                         {item.possible_duplicate_of && (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-[var(--accent-warm-surface)] px-2 py-0.5 font-mono text-[11px] text-[var(--accent-warm-ink)]">
-                            <AlertTriangle className="h-3 w-3" strokeWidth={1.75} aria-hidden="true" />
+                          <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[var(--accent-warm-surface)] px-2 py-0.5 font-mono text-[11px] whitespace-nowrap text-[var(--accent-warm-ink)]">
+                            <AlertTriangle className="h-3 w-3 shrink-0" strokeWidth={1.75} aria-hidden="true" />
                             dup
                           </span>
                         )}
@@ -477,7 +470,7 @@ function DirectoryContent({ user }: { user: ActiveStaffSession }) {
                     <p className="truncate text-xs text-[var(--body)]">{item.email ?? "No email"}</p>
                   </div>
                   <span
-                    className={`shrink-0 rounded-full px-2.5 py-0.5 font-mono text-[11px] ${
+                    className={`inline-flex shrink-0 items-center rounded-full px-2.5 py-0.5 font-mono text-[11px] whitespace-nowrap ${
                       item.email_status === "valid"
                         ? "bg-[var(--ok)]/15 text-[var(--ok)]"
                         : item.email_status === "invalid"
@@ -630,5 +623,9 @@ function DirectoryContent({ user }: { user: ActiveStaffSession }) {
 }
 
 export function ParticipantsDirectoryView() {
-  return <AppShell>{(user) => <DirectoryContent user={user} />}</AppShell>;
+  return (
+    <AppShell loadingSkeleton={<PageSkeleton variant="table" label="Loading participants" />}>
+      {(user) => <DirectoryContent user={user} />}
+    </AppShell>
+  );
 }

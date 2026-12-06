@@ -34,12 +34,12 @@ export function BrandMark({ compact = false }: { compact?: boolean }) {
         </svg>
       </div>
       {!compact && (
-        <div className="flex flex-col leading-none">
-          <div className="flex items-baseline gap-1.5 font-[family-name:var(--font-display)] text-base font-semibold tracking-tight">
+        <div className="flex flex-col leading-none whitespace-nowrap">
+          <div className="flex items-baseline gap-1.5 font-[family-name:var(--font-display)] text-base font-semibold tracking-tight whitespace-nowrap">
             <span className="text-[var(--ink)]">PROJECT</span>
             <span className="text-[var(--accent-warm-ink)]">B.E.S.T</span>
           </div>
-          <span className="mt-0.5 font-mono text-[11px] text-[var(--muted)]">
+          <span className="mt-0.5 font-mono text-[11px] text-[var(--muted)] whitespace-nowrap">
             Event Hub
           </span>
         </div>

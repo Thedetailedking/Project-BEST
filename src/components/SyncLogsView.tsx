@@ -5,6 +5,7 @@ import { useQuery } from "convex/react";
 import { AlertCircle, CheckCircle2, Lock, RefreshCw } from "lucide-react";
 import { AppShell, type ActiveStaffSession } from "@/components/AppShell";
 import { DetailDialog } from "@/components/ui/DetailDialog";
+import { PageSkeleton, RowsSkeleton } from "@/components/ui/PageSkeleton";
 import { participantsApi } from "@/features/participants/convexRef";
 
 interface SyncLogRow {
@@ -70,15 +71,7 @@ function SyncLogsContent({ user }: { user: ActiveStaffSession }) {
         </h1>
       </div>
 
-      {logs === undefined && (
-        <div className="rounded-xl border border-[var(--hairline)] bg-[var(--surface)] p-4" aria-busy="true">
-          <div className="grid gap-3">
-            {[0, 1, 2, 3].map((row) => (
-              <div key={row} className="best-skeleton h-12 w-full rounded-lg" />
-            ))}
-          </div>
-        </div>
-      )}
+      {logs === undefined && <RowsSkeleton rows={4} />}
 
       {logs && logs.length === 0 && (
         <section className="rounded-xl border border-[var(--hairline)] bg-[var(--surface)] p-8 text-center">
@@ -115,7 +108,7 @@ function SyncLogsContent({ user }: { user: ActiveStaffSession }) {
                   </td>
                   <td className="px-4 py-3.5">
                     <span
-                      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 font-mono text-[11px] ${
+                      className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-0.5 font-mono text-[11px] whitespace-nowrap ${
                         log.status === "success"
                           ? "bg-[var(--ok)]/15 text-[var(--ok)]"
                           : log.status === "partial"
@@ -124,9 +117,9 @@ function SyncLogsContent({ user }: { user: ActiveStaffSession }) {
                       }`}
                     >
                       {log.status === "success" ? (
-                        <CheckCircle2 className="h-3 w-3" strokeWidth={1.75} aria-hidden="true" />
+                        <CheckCircle2 className="h-3 w-3 shrink-0" strokeWidth={1.75} aria-hidden="true" />
                       ) : (
-                        <AlertCircle className="h-3 w-3" strokeWidth={1.75} aria-hidden="true" />
+                        <AlertCircle className="h-3 w-3 shrink-0" strokeWidth={1.75} aria-hidden="true" />
                       )}
                       {log.status}
                     </span>
@@ -146,7 +139,7 @@ function SyncLogsContent({ user }: { user: ActiveStaffSession }) {
                       <button
                         type="button"
                         onClick={() => setSelectedLog(log as SyncLogRow)}
-                        className="inline-flex h-11 items-center justify-center rounded-lg border border-[var(--err)]/40 bg-[var(--err)]/10 px-3 font-mono text-xs font-medium text-[var(--err)] transition-[transform,color,background-color,border-color] duration-150 active:scale-[0.97]"
+                        className="inline-flex h-11 shrink-0 items-center justify-center rounded-lg border border-[var(--err)]/40 bg-[var(--err)]/10 px-3 font-mono text-xs font-medium whitespace-nowrap text-[var(--err)] transition-[transform,color,background-color,border-color] duration-150 active:scale-[0.97]"
                       >
                         {log.errors.length} error{log.errors.length > 1 ? "s" : ""}
                       </button>
@@ -187,5 +180,9 @@ function SyncLogsContent({ user }: { user: ActiveStaffSession }) {
 }
 
 export function SyncLogsView() {
-  return <AppShell>{(user) => <SyncLogsContent user={user} />}</AppShell>;
+  return (
+    <AppShell loadingSkeleton={<PageSkeleton variant="table" label="Loading sync logs" />}>
+      {(user) => <SyncLogsContent user={user} />}
+    </AppShell>
+  );
 }

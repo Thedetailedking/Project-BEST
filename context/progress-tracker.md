@@ -10,6 +10,18 @@
 
 ## Current Status
 
+- **UI Navigation, Light Contrast, Favicon & Auto-Sync Polish (Complete & Verified 2026-12-06):**
+  - **Implemented Scope (`src/app/{icon.svg,loading.tsx,layout.tsx,globals.css}`, `src/components/{AppShell.tsx,BrandMark.tsx,ThemeProvider.tsx,ui/PageSkeleton.tsx,*View.tsx}`, `apps-script/{Code.gs,README.md}`, `context/{ui-tokens.md,ui-rules.md,lessons.md}`, `tests/`):**
+    - Eliminated reload tab pop-in (`Overview` + `Participants` jumping to 7 tabs) by rendering uniform header pill skeletons, right-control skeletons, and 4-slot mobile bar skeletons while `currentUser === undefined`, backed by `PageSkeleton` / `ShellRouteSkeleton` (`src/components/ui/PageSkeleton.tsx`, `src/app/loading.tsx`, `src/app/layout.tsx`) unified across all 7 workspace views.
+    - Reworked `AppShell.tsx` navigation: crisp single-line desktop header (`lg+`), `More` `@headlessui/react` `Menu` dropdown on `md` tablet widths (`768px–1023px`), and 4-slot mobile bottom bar (`Overview`, `Participants`, `Check-in`, `More`) opening a bottom-sheet `@headlessui/react` `Dialog` drawer with secondary modules (`Campaigns`, `Automations`, `Email`, `Sync Logs`), active role chip, theme switch, and sign-out.
+    - Calibrated stepped `[data-theme="light"]` tokens (`--canvas: #eaedf3`, `--canvas-soft: #dfe4ec`, `--surface: #ffffff`, `0.16`/`0.28` hairlines, AA+ verified `--ink`/`--body`/`--muted`/`--ok`/`--err`/`--accent-warm-ink`), enforced single-line (`white-space: nowrap` + `whitespace-nowrap shrink-0`) buttons/links/tags across desktop and mobile, and added matching `src/app/icon.svg` favicon (`#0033CC` / `#FF9900`).
+    - Fixed invalid `.everyMinutes(2)` in `apps-script/Code.gs` to supported `.everyMinutes(5)` (`Install 5-Minute Auto Trigger`) for consumer Apps Script quota safety; locked structural guards into `tests/ui-craft-guard.test.ts`, `tests/apps-script-contract.test.ts`, `context/ui-rules.md`, and `context/lessons.md`.
+  - **Verification Evidence (Confirmed):**
+    - `pnpm tsc --noEmit` → passed (`0` errors); `pnpm lint` → passed (`0` errors/warnings).
+    - `pnpm test:coverage` → `20` test files, `57/57` tests passed (`88.26%` statements / `71.13%` branch / `93.45%` functions / `88.81%` lines).
+    - `pnpm build` → Next.js `16.5.0` Turbopack compiled all `17` routes including `○ /icon.svg`.
+    - `graphify update .` → synced (`1418` nodes, `2534` edges) and verified via `graphify query "PageSkeleton"`; independent `/review` returned **`PASS`** (`.graph/runs/ui-navigation-contrast-polish.md`).
+
 - **Phase 7 — Check-in & Walk-ins (Complete & Verified 2026-12-06):**
   - **Implemented Scope (`convex/`, `src/features/checkin/`, `src/app/api/checkin/route.ts`, `src/proxy.ts`, `apps-script/`, `src/components/`, `src/app/checkin/page.tsx`, `vitest.config.ts`, `tests/`):**
     - Built pure check-in schemas, crypto-free Nigerian phone normalization, walk-in duplicate match scoring (`findPossibleWalkInMatches`), live attendance stats (`computeAttendanceStats`), and HMAC-SHA256 write-back request auth (`src/features/checkin/{schemas,matching,service,convexRef}.ts`).

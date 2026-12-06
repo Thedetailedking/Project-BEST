@@ -85,14 +85,14 @@ export function ThemeToggle() {
       onClick={toggleTheme}
       aria-label={nextLabel}
       title={nextLabel}
-      className="inline-flex h-11 min-w-11 items-center justify-center gap-2 rounded-lg border border-[var(--hairline-strong)] bg-[var(--surface)] px-3 text-sm font-medium text-[var(--body)] transition-[transform,color,background-color,border-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.97] [@media(hover:hover)_and_(pointer:fine)]:hover:border-[var(--muted)] [@media(hover:hover)_and_(pointer:fine)]:hover:text-[var(--ink)]"
+      className="inline-flex h-11 min-w-11 shrink-0 items-center justify-center gap-2 rounded-lg border border-[var(--hairline-strong)] bg-[var(--surface)] px-3 text-sm font-medium whitespace-nowrap text-[var(--body)] transition-[transform,color,background-color,border-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.97] [@media(hover:hover)_and_(pointer:fine)]:hover:border-[var(--muted)] [@media(hover:hover)_and_(pointer:fine)]:hover:text-[var(--ink)]"
     >
       {theme === "dark" ? (
-        <Sun className="h-4 w-4 text-[var(--accent-warm)]" strokeWidth={1.75} aria-hidden="true" />
+        <Sun className="h-4 w-4 shrink-0 text-[var(--accent-warm)]" strokeWidth={1.75} aria-hidden="true" />
       ) : (
-        <Moon className="h-4 w-4 text-[var(--primary-ink)]" strokeWidth={1.75} aria-hidden="true" />
+        <Moon className="h-4 w-4 shrink-0 text-[var(--primary-ink)]" strokeWidth={1.75} aria-hidden="true" />
       )}
-      <span className="hidden font-mono text-xs sm:inline">
+      <span className="hidden font-mono text-xs whitespace-nowrap sm:inline">
         {theme === "dark" ? "Dark" : "Light"}
       </span>
     </button>

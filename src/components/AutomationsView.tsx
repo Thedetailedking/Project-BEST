@@ -18,6 +18,7 @@ import {
 import { AppShell, type ActiveStaffSession } from "@/components/AppShell";
 import { CustomSelect, type SelectOption } from "@/components/ui/CustomSelect";
 import { DetailDialog } from "@/components/ui/DetailDialog";
+import { KpiStripSkeleton, PageSkeleton } from "@/components/ui/PageSkeleton";
 import { automationsApi } from "@/features/automations/convexRef";
 import {
   formatEventDateInTimezone,
@@ -132,7 +133,7 @@ function ExecutionStatusBadge({ status }: { status: AutomationExecutionStatus })
 
   return (
     <span
-      className={`inline-flex items-center rounded-md border px-2 py-0.5 font-mono text-[11px] font-medium ${styles}`}
+      className={`inline-flex shrink-0 items-center rounded-md border px-2 py-0.5 font-mono text-[11px] font-medium whitespace-nowrap ${styles}`}
     >
       {status.replaceAll("_", " ")}
     </span>
@@ -496,18 +497,7 @@ function AutomationsContent({ user }: { user: ActiveStaffSession }) {
 
       {/* 4-Card KPI Row */}
       {workspace === undefined ? (
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4" aria-busy="true">
-          {[0, 1, 2, 3].map((slot) => (
-            <div
-              key={slot}
-              className="rounded-xl border border-[var(--hairline)] bg-[var(--surface)] p-4"
-            >
-              <div className="best-skeleton h-3 w-24 rounded" />
-              <div className="best-skeleton mt-3 h-7 w-16 rounded" />
-              <div className="best-skeleton mt-2 h-3 w-28 rounded" />
-            </div>
-          ))}
-        </div>
+        <KpiStripSkeleton columns={4} />
       ) : (
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <div className="rounded-xl border border-[var(--hairline)] bg-[var(--surface)] p-4">
@@ -587,9 +577,9 @@ function AutomationsContent({ user }: { user: ActiveStaffSession }) {
             <button
               type="button"
               onClick={openSettingsModal}
-              className="inline-flex h-11 shrink-0 items-center justify-center rounded-lg border border-[var(--hairline-strong)] bg-[var(--canvas-soft)] px-4 text-sm font-medium text-[var(--ink)] transition-[transform,border-color] duration-150 active:scale-[0.97]"
+              className="inline-flex h-11 shrink-0 items-center justify-center rounded-lg border border-[var(--hairline-strong)] bg-[var(--canvas-soft)] px-4 text-sm font-medium whitespace-nowrap text-[var(--ink)] transition-[transform,border-color] duration-150 active:scale-[0.97]"
             >
-              {workspace?.eventSettings ? "Update event schedule" : "Configure event schedule"}
+              {workspace?.eventSettings ? "Edit event schedule" : "Set event schedule"}
             </button>
           ) : (
             <span className="font-mono text-xs text-[var(--muted)]">
@@ -608,7 +598,7 @@ function AutomationsContent({ user }: { user: ActiveStaffSession }) {
           {templates.length === 0 && (
             <Link
               href="/campaigns"
-              className="text-xs font-medium text-[var(--primary-ink)] hover:underline"
+              className="inline-flex shrink-0 items-center text-xs font-medium whitespace-nowrap text-[var(--primary-ink)] hover:underline"
             >
               Create templates in Campaigns
             </Link>
@@ -645,10 +635,10 @@ function AutomationsContent({ user }: { user: ActiveStaffSession }) {
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="block max-w-full truncate font-medium text-[var(--ink)]">{row.name}</span>
-                    <span className="rounded-md border border-[var(--hairline-strong)] bg-[var(--canvas-soft)] px-2 py-0.5 font-mono text-[11px] text-[var(--body)]">
+                    <span className="inline-flex shrink-0 items-center rounded-md border border-[var(--hairline-strong)] bg-[var(--canvas-soft)] px-2 py-0.5 font-mono text-[11px] whitespace-nowrap text-[var(--body)]">
                       {TRIGGER_LABELS[row.trigger_type]}
                     </span>
-                    <span className="font-mono text-xs text-[var(--muted)]">
+                    <span className="shrink-0 font-mono text-xs whitespace-nowrap text-[var(--muted)]">
                       {formatOffsetLabel(row.trigger_type, row.offset_minutes)}
                     </span>
                   </div>
@@ -1106,5 +1096,9 @@ function AutomationsContent({ user }: { user: ActiveStaffSession }) {
 }
 
 export function AutomationsView() {
-  return <AppShell>{(user) => <AutomationsContent user={user} />}</AppShell>;
+  return (
+    <AppShell loadingSkeleton={<PageSkeleton variant="split" label="Loading automations" />}>
+      {(user) => <AutomationsContent user={user} />}
+    </AppShell>
+  );
 }

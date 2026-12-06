@@ -55,25 +55,25 @@
 
 /* High-contrast light theme: crisp registration desk paper for bright event floors */
 [data-theme="light"] {
-  --canvas: #f7f8fa;
-  --canvas-soft: #eff2f6;
+  --canvas: #eaedf3;
+  --canvas-soft: #dfe4ec;
   --surface: #ffffff;
-  --surface-hover: #f3f5f9;
+  --surface-hover: #f3f6fb;
   --ink: #0f141e;
-  --body: #333c4d;
-  --muted: #5c667a;
-  --hairline: rgba(15, 20, 30, 0.1);
-  --hairline-strong: rgba(15, 20, 30, 0.2);
+  --body: #283244;
+  --muted: #4b5568;
+  --hairline: rgba(15, 20, 30, 0.16);
+  --hairline-strong: rgba(15, 20, 30, 0.28);
   --primary: #0033cc;
   --primary-hover: #002699;
   --primary-ink: #0033cc;
-  --primary-surface: rgba(0, 51, 204, 0.08);
+  --primary-surface: rgba(0, 51, 204, 0.1);
   --on-primary: #ffffff;
   --accent-warm: #ff9900;
-  --accent-warm-ink: #9a5500;
-  --accent-warm-surface: rgba(255, 153, 0, 0.14);
-  --ok: #0f8a5f;
-  --err: #c83e2b;
+  --accent-warm-ink: #8a4c00;
+  --accent-warm-surface: rgba(255, 153, 0, 0.16);
+  --ok: #096e49;
+  --err: #b83222;
   --brand-blue: #0033cc;
   --brand-gold: #ff9900;
   color-scheme: light;
@@ -94,6 +94,13 @@ body {
   text-rendering: optimizeLegibility;
   margin: 0;
   padding: 0;
+}
+
+@layer base {
+  button,
+  [role="button"] {
+    white-space: nowrap;
+  }
 }
 
 /* Native mobile touch floor & immediate <16ms control feel */

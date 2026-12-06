@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Familjen_Grotesk, Inter, JetBrains_Mono } from "next/font/google";
 import { Suspense, type ReactNode } from "react";
 import { ThemeProvider } from "@/components/ThemeProvider";
+import { ShellRouteSkeleton } from "@/components/ui/PageSkeleton";
 import { ConvexAuthNextjsServerProvider } from "@/features/auth/authServer";
 import "./globals.css";
 
@@ -53,7 +54,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       </head>
       <body className="min-h-dvh bg-[var(--canvas)] text-[var(--ink)] antialiased">
         <ThemeProvider>
-          <Suspense fallback={<div className="min-h-dvh bg-[var(--canvas)]" />}>
+          <Suspense fallback={<ShellRouteSkeleton />}>
             <ConvexAuthNextjsServerProvider>
               {children}
             </ConvexAuthNextjsServerProvider>

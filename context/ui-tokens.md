@@ -61,25 +61,25 @@ Inspired by `walma.ai`'s stepped neutral control plane while preserving full rea
 ### Light Theme (`[data-theme="light"]` — Registration Desk Paper)
 | Token | Value | Role & Contrast Guard |
 |---|---|---|
-| `--canvas` | `#F7F8FA` | App background canvas (`color-scheme: light`) |
-| `--canvas-soft` | `#EFF2F6` | Inset KPI wells, table header row, recessed filter bar |
-| `--surface` | `#FFFFFF` | Elevated cards, popovers, drawers, modals |
-| `--surface-hover` | `#F3F5F9` | Hover state on interactive rows and menu items |
+| `--canvas` | `#EAEDF3` | App background canvas (`color-scheme: light`), clearly stepped behind `--surface` cards |
+| `--canvas-soft` | `#DFE4EC` | Inset KPI wells, table header row, recessed filter bar |
+| `--surface` | `#FFFFFF` | Elevated cards, sticky bars, popovers, drawers, modals |
+| `--surface-hover` | `#F3F6FB` | Hover state on interactive rows and menu items |
 | `--ink` | `#0F141E` | Primary headings & primary copy (`18.4:1` on `--surface`) |
-| `--body` | `#333C4D` | Secondary body & table cell copy (`10.4:1` on `--surface`) |
-| `--muted` | `#5C667A` | Metadata, eyebrow labels, timestamps (`5.6:1` on `--surface`, `5.0:1` on `--canvas-soft`) |
-| `--hairline` | `rgba(15, 20, 30, 0.10)` | Default `1px` card, divider, and table row borders |
-| `--hairline-strong` | `rgba(15, 20, 30, 0.20)` | Input borders, secondary button borders, floating popovers |
+| `--body` | `#283244` | Secondary body & table cell copy (`12.88:1` on `--surface`, `10.09:1` on `--canvas-soft`) |
+| `--muted` | `#4B5568` | Metadata, eyebrow labels, timestamps (`7.50:1` on `--surface`, `5.88:1` on `--canvas-soft`) |
+| `--hairline` | `rgba(15, 20, 30, 0.16)` | Default `1px` card, divider, and table row borders |
+| `--hairline-strong` | `rgba(15, 20, 30, 0.28)` | Input borders, secondary button borders, floating popovers |
 | `--primary` | `#0033CC` | Official PROJECT B.E.S.T Royal Blue (`#FFFFFF` ink = `10.1:1`) |
 | `--primary-hover` | `#002699` | Hover fill for solid primary buttons |
-| `--primary-ink` | `#0033CC` | Text links, active icon tint, focus outlines (`10.1:1` on `--surface`) |
-| `--primary-surface` | `rgba(0, 51, 204, 0.08)` | Active tab/nav tint and selected row highlight |
+| `--primary-ink` | `#0033CC` | Text links, active icon tint, focus outlines (`8.95:1` on `--surface`) |
+| `--primary-surface` | `rgba(0, 51, 204, 0.10)` | Active tab/nav tint and selected row highlight |
 | `--on-primary` | `#FFFFFF` | Foreground on `--primary` |
 | `--accent-warm` | `#FF9900` | Official PROJECT B.E.S.T Gold — badge fills with `--ink` (`9.2:1`) and progress markers |
-| `--accent-warm-ink` | `#9A5500` | Accessible amber status text on light surfaces (`5.5:1` on `--surface`) |
-| `--accent-warm-surface` | `rgba(255, 153, 0, 0.14)` | Walk-in pill & attention callout background |
-| `--ok` | `#0F8A5F` | Checked-in / synced success status (`4.6:1` on `--surface`) |
-| `--err` | `#C83E2B` | Sync failure / validation error status (`5.2:1` on `--surface`) |
+| `--accent-warm-ink` | `#8A4C00` | Accessible amber status text on light surfaces (`6.74:1` on `--surface`, `5.28:1` on `--canvas-soft`) |
+| `--accent-warm-surface` | `rgba(255, 153, 0, 0.16)` | Walk-in pill & attention callout background |
+| `--ok` | `#096E49` | Checked-in / synced success status (`6.29:1` on `--surface`, `4.93:1` on `--canvas-soft`) |
+| `--err` | `#B83222` | Sync failure / validation error status (`5.97:1` on `--surface`, `4.68:1` on `--canvas-soft`) |
 
 ### Immutable Brand Tokens (Shared Across Both Themes)
 - `--brand-blue`: `#0033CC`

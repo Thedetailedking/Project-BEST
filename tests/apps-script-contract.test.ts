@@ -22,5 +22,9 @@ describe("Apps Script contract alignment", () => {
     const batchSize = Number(batchMatch?.[1]);
     expect(batchSize).toBeGreaterThan(0);
     expect(batchSize).toBeLessThanOrEqual(MAX_SYNC_BATCH_ROWS);
+
+    const intervalMatch = /\.everyMinutes\((\d+)\)/.exec(codeGs);
+    expect(intervalMatch).not.toBeNull();
+    expect([1, 5, 10, 15, 30]).toContain(Number(intervalMatch?.[1]));
   });
 });

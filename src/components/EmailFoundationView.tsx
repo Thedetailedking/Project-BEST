@@ -17,6 +17,7 @@ import {
 import { AppShell, type ActiveStaffSession } from "@/components/AppShell";
 import { CustomSelect, type SelectOption } from "@/components/ui/CustomSelect";
 import { DetailDialog } from "@/components/ui/DetailDialog";
+import { KpiStripSkeleton, PageSkeleton } from "@/components/ui/PageSkeleton";
 import { SearchInput } from "@/components/ui/SearchInput";
 import { emailApi } from "@/features/email/convexRef";
 import type { EmailLogStatus, SuppressionReason } from "@/features/email/schemas";
@@ -94,7 +95,7 @@ function StatusBadge({ status }: { status: EmailLogStatus }) {
 
   return (
     <span
-      className={`inline-flex items-center rounded-md border px-2 py-0.5 font-mono text-[11px] font-medium ${styles}`}
+      className={`inline-flex shrink-0 items-center rounded-md border px-2 py-0.5 font-mono text-[11px] font-medium whitespace-nowrap ${styles}`}
     >
       {status.replaceAll("_", " ")}
     </span>
@@ -259,23 +260,23 @@ function EmailFoundationContent({ user }: { user: ActiveStaffSession }) {
           </h1>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--hairline-strong)] bg-[var(--canvas-soft)] px-3 py-1 font-mono text-xs text-[var(--body)]">
+          <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[var(--hairline-strong)] bg-[var(--canvas-soft)] px-3 py-1 font-mono text-xs whitespace-nowrap text-[var(--body)]">
             <ShieldCheck
-              className="h-3.5 w-3.5 text-[var(--ok)]"
+              className="h-3.5 w-3.5 shrink-0 text-[var(--ok)]"
               strokeWidth={1.75}
               aria-hidden="true"
             />
-            <span className="block max-w-[240px] truncate">
+            <span className="block max-w-[220px] truncate">
               {dashboard?.fromAddress ?? "PROJECT B.E.S.T <onboarding@resend.dev>"}
             </span>
           </span>
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--hairline-strong)] bg-[var(--canvas-soft)] px-3 py-1 font-mono text-xs text-[var(--muted)]">
-            <Webhook className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
+          <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[var(--hairline-strong)] bg-[var(--canvas-soft)] px-3 py-1 font-mono text-xs whitespace-nowrap text-[var(--muted)]">
+            <Webhook className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
             <span>/api/email</span>
           </span>
           <Link
             href="/campaigns"
-            className="inline-flex h-11 items-center gap-1.5 rounded-lg border border-[var(--hairline-strong)] bg-[var(--surface)] px-3 text-xs font-medium text-[var(--ink)] transition-[transform,border-color] duration-150 active:scale-[0.97] [@media(hover:hover)_and_(pointer:fine)]:hover:border-[var(--muted)]"
+            className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-lg border border-[var(--hairline-strong)] bg-[var(--surface)] px-3 text-xs font-medium whitespace-nowrap text-[var(--ink)] transition-[transform,border-color] duration-150 active:scale-[0.97] [@media(hover:hover)_and_(pointer:fine)]:hover:border-[var(--muted)]"
           >
             <Send className="h-3.5 w-3.5 text-[var(--primary-ink)]" strokeWidth={1.75} aria-hidden="true" />
             <span>Campaigns</span>
@@ -284,18 +285,7 @@ function EmailFoundationContent({ user }: { user: ActiveStaffSession }) {
       </div>
 
       {dashboard === undefined ? (
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4" aria-busy="true">
-          {[0, 1, 2, 3].map((slot) => (
-            <div
-              key={slot}
-              className="rounded-xl border border-[var(--hairline)] bg-[var(--surface)] p-4"
-            >
-              <div className="best-skeleton h-3 w-24 rounded" />
-              <div className="best-skeleton mt-3 h-7 w-16 rounded" />
-              <div className="best-skeleton mt-2 h-3 w-28 rounded" />
-            </div>
-          ))}
-        </div>
+        <KpiStripSkeleton columns={4} />
       ) : (
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <div className="rounded-xl border border-[var(--hairline)] bg-[var(--surface)] p-4">
@@ -504,7 +494,7 @@ function EmailFoundationContent({ user }: { user: ActiveStaffSession }) {
                         {row.normalized_email}
                       </span>
                       <span
-                        className={`inline-flex rounded px-2 py-0.5 font-mono text-[11px] font-medium ${
+                        className={`inline-flex shrink-0 rounded px-2 py-0.5 font-mono text-[11px] font-medium whitespace-nowrap ${
                           row.active
                             ? "bg-[var(--err)]/15 text-[var(--err)]"
                             : "bg-[var(--canvas-soft)] text-[var(--muted)]"
@@ -841,5 +831,9 @@ function EmailFoundationContent({ user }: { user: ActiveStaffSession }) {
 }
 
 export function EmailFoundationView() {
-  return <AppShell>{(user) => <EmailFoundationContent user={user} />}</AppShell>;
+  return (
+    <AppShell loadingSkeleton={<PageSkeleton variant="split" label="Loading email foundation" />}>
+      {(user) => <EmailFoundationContent user={user} />}
+    </AppShell>
+  );
 }
