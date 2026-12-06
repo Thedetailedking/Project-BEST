@@ -15,10 +15,10 @@ import {
   RefreshCw,
   Trash2,
 } from "lucide-react";
-import { AppShell, type ActiveStaffSession } from "@/components/AppShell";
+import { useStaffSession, type ActiveStaffSession } from "@/components/AppShell";
 import { CustomSelect, type SelectOption } from "@/components/ui/CustomSelect";
 import { DetailDialog } from "@/components/ui/DetailDialog";
-import { KpiStripSkeleton, PageSkeleton } from "@/components/ui/PageSkeleton";
+import { KpiStripSkeleton } from "@/components/ui/PageSkeleton";
 import { automationsApi } from "@/features/automations/convexRef";
 import {
   formatEventDateInTimezone,
@@ -1096,9 +1096,6 @@ function AutomationsContent({ user }: { user: ActiveStaffSession }) {
 }
 
 export function AutomationsView() {
-  return (
-    <AppShell loadingSkeleton={<PageSkeleton variant="split" label="Loading automations" />}>
-      {(user) => <AutomationsContent user={user} />}
-    </AppShell>
-  );
+  const user = useStaffSession();
+  return <AutomationsContent user={user} />;
 }

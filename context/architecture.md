@@ -23,11 +23,11 @@ This document defines structural boundaries, data ownership, workspace/authoriza
 Next.js UI calls Convex serverless functions; Convex stores data and runs scheduled jobs; Apps Script pushes Sheet changes; Resend handles email.
 
 **Preferred Module Layout:**
-- `src/app/` (Next.js 16 App Router pages & thin route handlers: `/api/sync`, `/auth/signin`, `/auth/refresh`, `/auth/signout`)
-- `src/proxy.ts` (Next.js 16 proxy route guard — replaces deprecated `middleware.ts`, passes `/api/sync` through for Apps Script HMAC callers)
-- `src/features/` (pure domain logic, RBAC, sync & auth service modules)
-- `src/components/` (custom design-system UI components on `@headlessui/react` + `lucide-react`)
-- `convex/` (schema, `convex.config.ts` mounting `@convex-dev/auth` `auth` + `authPassword` components, `auth.config.ts`, `auth.ts`, `users.ts`, `sync.ts`, `functions.ts`)
+- `src/app/` (Next.js 16 App Router pages & thin route handlers: `(workspace)/` authenticated persistent shell wrapping `/`, `/participants`, `/checkin`, `/campaigns`, `/automations`, `/email`, `/sync`, `/staff`, plus public `/sign-in`, `/auth/*`, `/api/sync`, `/api/email`, `/api/checkin`)
+- `src/proxy.ts` (Next.js 16 proxy route guard — replaces deprecated `middleware.ts`, passes `/api/sync`, `/api/email`, `/api/checkin` through for signed webhook/Apps Script callers)
+- `src/features/` (pure domain logic, RBAC, sync, participants, email, campaigns, automations, check-in & `ops/` backup/restore domain modules)
+- `src/components/` (custom design-system UI components on `@headlessui/react` + `lucide-react`, including scrollable desktop sidebar `AppShell.tsx`, `StaffManagementView.tsx`, and route-accurate `PageSkeleton.tsx`)
+- `convex/` (schema, `convex.config.ts` mounting `@convex-dev/auth` `auth` + `authPassword` components, `auth.config.ts`, `auth.ts`, `users.ts`, `sync.ts`, `participants.ts`, `email*.ts`, `campaigns*.ts`, `automations*.ts`, `checkin*.ts`, `ops.ts`, `crons.ts`, `functions.ts`)
 - `convex/migrations/` (data migrations)
 - `public/` (static assets)
 

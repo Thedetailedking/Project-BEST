@@ -13,9 +13,9 @@ import {
   UserCheck,
   UserPlus,
 } from "lucide-react";
-import { AppShell, type ActiveStaffSession } from "@/components/AppShell";
+import { useStaffSession, type ActiveStaffSession } from "@/components/AppShell";
 import { DetailDialog } from "@/components/ui/DetailDialog";
-import { KpiStripSkeleton, PageSkeleton } from "@/components/ui/PageSkeleton";
+import { KpiStripSkeleton } from "@/components/ui/PageSkeleton";
 import { SearchInput } from "@/components/ui/SearchInput";
 import { checkinApi } from "@/features/checkin/convexRef";
 import type { WalkInMatch } from "@/features/checkin/matching";
@@ -811,9 +811,6 @@ function CheckInContent({ user }: { user: ActiveStaffSession }) {
 }
 
 export function CheckInView() {
-  return (
-    <AppShell loadingSkeleton={<PageSkeleton variant="table" label="Loading check-in workspace" />}>
-      {(user) => <CheckInContent user={user} />}
-    </AppShell>
-  );
+  const user = useStaffSession();
+  return <CheckInContent user={user} />;
 }

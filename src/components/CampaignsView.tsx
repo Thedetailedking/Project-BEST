@@ -17,10 +17,10 @@ import {
   Trash2,
   Users,
 } from "lucide-react";
-import { AppShell, type ActiveStaffSession } from "@/components/AppShell";
+import { useStaffSession, type ActiveStaffSession } from "@/components/AppShell";
 import { CustomSelect, type SelectOption } from "@/components/ui/CustomSelect";
 import { DetailDialog } from "@/components/ui/DetailDialog";
-import { KpiStripSkeleton, PageSkeleton } from "@/components/ui/PageSkeleton";
+import { KpiStripSkeleton } from "@/components/ui/PageSkeleton";
 import { campaignsApi } from "@/features/campaigns/convexRef";
 import {
   DEFAULT_EVENT_CONTEXT,
@@ -1347,9 +1347,6 @@ function CampaignsContent({ user }: { user: ActiveStaffSession }) {
 }
 
 export function CampaignsView() {
-  return (
-    <AppShell loadingSkeleton={<PageSkeleton variant="split" label="Loading campaigns" />}>
-      {(user) => <CampaignsContent user={user} />}
-    </AppShell>
-  );
+  const user = useStaffSession();
+  return <CampaignsContent user={user} />;
 }

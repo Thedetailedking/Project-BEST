@@ -10,10 +10,10 @@ import {
   Download,
   RotateCcw,
 } from "lucide-react";
-import { AppShell, type ActiveStaffSession } from "@/components/AppShell";
+import { useStaffSession, type ActiveStaffSession } from "@/components/AppShell";
 import { CustomSelect } from "@/components/ui/CustomSelect";
 import { DetailDialog } from "@/components/ui/DetailDialog";
-import { PageSkeleton, RowsSkeleton } from "@/components/ui/PageSkeleton";
+import { RowsSkeleton } from "@/components/ui/PageSkeleton";
 import { SearchInput } from "@/components/ui/SearchInput";
 import { participantsApi } from "@/features/participants/convexRef";
 
@@ -623,9 +623,6 @@ function DirectoryContent({ user }: { user: ActiveStaffSession }) {
 }
 
 export function ParticipantsDirectoryView() {
-  return (
-    <AppShell loadingSkeleton={<PageSkeleton variant="table" label="Loading participants" />}>
-      {(user) => <DirectoryContent user={user} />}
-    </AppShell>
-  );
+  const user = useStaffSession();
+  return <DirectoryContent user={user} />;
 }

@@ -3,9 +3,9 @@
 import { useState } from "react";
 import { useQuery } from "convex/react";
 import { AlertCircle, CheckCircle2, Lock, RefreshCw } from "lucide-react";
-import { AppShell, type ActiveStaffSession } from "@/components/AppShell";
+import { useStaffSession, type ActiveStaffSession } from "@/components/AppShell";
 import { DetailDialog } from "@/components/ui/DetailDialog";
-import { PageSkeleton, RowsSkeleton } from "@/components/ui/PageSkeleton";
+import { RowsSkeleton } from "@/components/ui/PageSkeleton";
 import { participantsApi } from "@/features/participants/convexRef";
 
 interface SyncLogRow {
@@ -180,9 +180,6 @@ function SyncLogsContent({ user }: { user: ActiveStaffSession }) {
 }
 
 export function SyncLogsView() {
-  return (
-    <AppShell loadingSkeleton={<PageSkeleton variant="table" label="Loading sync logs" />}>
-      {(user) => <SyncLogsContent user={user} />}
-    </AppShell>
-  );
+  const user = useStaffSession();
+  return <SyncLogsContent user={user} />;
 }

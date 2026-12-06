@@ -75,6 +75,42 @@ describe("UI craft structural guard (context/ui-rules.md)", () => {
     );
     expect(loadingTsx).toContain("ShellRouteSkeleton");
 
+    const workspaceLayout = readFileSync(
+      join(process.cwd(), "src", "app", "(workspace)", "layout.tsx"),
+      "utf8",
+    );
+    expect(workspaceLayout).toContain("AppShell");
+
+    const staffPage = readFileSync(
+      join(process.cwd(), "src", "app", "(workspace)", "staff", "page.tsx"),
+      "utf8",
+    );
+    expect(staffPage).toContain("StaffManagementView");
+
+    const appShellSource = readFileSync(
+      join(process.cwd(), "src", "components", "AppShell.tsx"),
+      "utf8",
+    );
+    expect(appShellSource).toContain("md:overflow-hidden");
+    expect(appShellSource).toContain("md:overflow-y-auto");
+
+    const pageSkeletonSource = readFileSync(
+      join(process.cwd(), "src", "components", "ui", "PageSkeleton.tsx"),
+      "utf8",
+    );
+    for (const variant of [
+      "overview",
+      "directory",
+      "checkin",
+      "campaigns",
+      "automations",
+      "email",
+      "sync",
+      "staff",
+    ]) {
+      expect(pageSkeletonSource).toContain(`"${variant}"`);
+    }
+
     const componentFiles = collectUiFiles(join(process.cwd(), "src", "components"));
     for (const file of componentFiles) {
       const source = readFileSync(file, "utf8");

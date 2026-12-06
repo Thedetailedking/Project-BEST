@@ -10,6 +10,19 @@
 
 ## Current Status
 
+- **Phase 8 — Production & Ops, Scrollable Sidebar Shell & Staff/Audit UI (Complete & Verified 2026-12-06):**
+  - **Implemented Scope (`convex/ops.ts`, `convex/functions.ts`, `src/features/ops/`, `src/features/auth/staffAdmin.ts`, `src/app/(workspace)/`, `src/app/loading.tsx`, `src/components/{AppShell.tsx,StaffManagementView.tsx,ui/PageSkeleton.tsx,*View.tsx}`, `docs/ops-runbook.md`, `README.md`, `context/`, `tests/`):**
+    - Built server-authorized workspace backup & idempotent restore (`convex/ops.ts`: `exportWorkspaceBackup` + `restoreWorkspaceBackup`, gated on `settings:manage` for `super_admin` only) with strict exclusion of `auth_subject`, password hashes, and `password_reset_tokens` (`src/features/ops/backup.ts`). Verified via `convex-test` (`tests/ops-backup.test.ts`: symmetric RBAC rejections on export & restore, zero secret leakage, wiped-table recovery, and repeat-restore idempotency).
+    - Built pure staff admin & audit filtering domain (`src/features/auth/staffAdmin.ts`, `tests/staff-admin-domain.test.ts`) and `/staff` UI (`src/components/StaffManagementView.tsx`, `src/app/(workspace)/staff/page.tsx`) wiring live staff invitation, role/disablement confirmations, Security Audit Trail search/category filtering, and JSON Backup/Restore controls.
+    - Reworked desktop & mobile shell inside persistent Next.js App Router route group `src/app/(workspace)/layout.tsx` (`useStaffSession()` in `AppShell.tsx`): independently scrollable `md:w-64` left sidebar (`Operations`, `Messaging`, `Administration`), compact sticky top utility bar, scrollable right workspace pane, preserved 4-slot mobile bottom bar + `More` drawer, and 8 route-matched loading skeletons (`resolveRouteSkeletonVariant(pathname)` in `PageSkeleton.tsx` across `app/loading.tsx` and `(workspace)/loading.tsx`).
+    - Authored `docs/ops-runbook.md`, root `README.md`, synced `context/architecture.md`, `context/ui-rules.md`, `context/lessons.md`, and expanded `tests/ui-craft-guard.test.ts`.
+  - **Verification Evidence (Confirmed):**
+    - `npx convex dev --once` → Convex functions (`moonlit-pika-99`) ready.
+    - `pnpm tsc --noEmit` & `pnpm lint` → passed (`0` errors/warnings).
+    - `pnpm test` (`vitest run`) → `22` test files, `61/61` tests passed (`0` skipped).
+    - `pnpm build` → compiled all `18` routes cleanly including `/staff` and `○ /icon.svg`.
+    - `graphify update .` → synced (`1510+` nodes) and independent `/review` returned **`PASS`** (`.graph/runs/phase-8-production-ops-sidebar.md`).
+
 - **UI Navigation, Light Contrast, Favicon & Auto-Sync Polish (Complete & Verified 2026-12-06):**
   - **Implemented Scope (`src/app/{icon.svg,loading.tsx,layout.tsx,globals.css}`, `src/components/{AppShell.tsx,BrandMark.tsx,ThemeProvider.tsx,ui/PageSkeleton.tsx,*View.tsx}`, `apps-script/{Code.gs,README.md}`, `context/{ui-tokens.md,ui-rules.md,lessons.md}`, `tests/`):**
     - Eliminated reload tab pop-in (`Overview` + `Participants` jumping to 7 tabs) by rendering uniform header pill skeletons, right-control skeletons, and 4-slot mobile bar skeletons while `currentUser === undefined`, backed by `PageSkeleton` / `ShellRouteSkeleton` (`src/components/ui/PageSkeleton.tsx`, `src/app/loading.tsx`, `src/app/layout.tsx`) unified across all 7 workspace views.

@@ -1,23 +1,12 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { createContext, useContext, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useQuery } from "convex/react";
 import { useAuthActions } from "@convex-dev/auth/react";
 import {
-  Dialog,
-  DialogBackdrop,
-  DialogPanel,
-  DialogTitle,
-  Menu,
-  MenuButton,
-  MenuItem,
-  MenuItems,
-} from "@headlessui/react";
-import {
   Activity,
-  ChevronDown,
   Clock,
   LogOut,
   Mail,
@@ -25,13 +14,18 @@ import {
   RefreshCw,
   Send,
   ShieldAlert,
+  ShieldCheck,
   UserCheck,
   Users,
   X,
 } from "lucide-react";
+import { Dialog, DialogBackdrop, DialogPanel, DialogTitle } from "@headlessui/react";
 import { BrandMark } from "@/components/BrandMark";
 import { ThemeToggle, useTheme } from "@/components/ThemeProvider";
-import { PageSkeleton } from "@/components/ui/PageSkeleton";
+import {
+  PageSkeleton,
+  resolveRouteSkeletonVariant,
+} from "@/components/ui/PageSkeleton";
 import { authUsersApi } from "@/features/auth/convexRef";
 import type { UserRole, UserStatus } from "@/features/auth/rbac";
 
@@ -50,11 +44,40 @@ const ROLE_LABELS: Record<UserRole, string> = {
   checkin_staff: "Check-in Staff",
 };
 
+const ROUTE_TITLES: Record<string, { eyebrow: string; title: string }> = {
+  "/": { eyebrow: "Operations Hub", title: "Event Overview" },
+  "/participants": { eyebrow: "Directory", title: "Participants" },
+  "/checkin": { eyebrow: "Floor Desk", title: "Check-in & Walk-ins" },
+  "/campaigns": { eyebrow: "Messaging", title: "Campaigns & Templates" },
+  "/automations": { eyebrow: "Scheduled Flows", title: "Automations" },
+  "/email": { eyebrow: "Delivery & Health", title: "Email Foundation" },
+  "/sync": { eyebrow: "Sheet Integration", title: "Sync Logs" },
+  "/staff": { eyebrow: "Production & Ops", title: "Staff & Audit" },
+};
+
 const PRIMARY_NAV_HREFS = new Set(["/", "/participants", "/checkin"]);
+
+const StaffSessionContext = createContext<ActiveStaffSession | null>(null);
+
+export function useStaffSession(): ActiveStaffSession {
+  const ctx = useContext(StaffSessionContext);
+  if (!ctx) {
+    throw new Error("useStaffSession must be used inside an active AppShell session.");
+  }
+  return ctx;
+}
+
+interface NavGroupItem {
+  href: string;
+  label: string;
+  icon: typeof Activity;
+  group: "operations" | "messaging" | "administration";
+  visible: boolean;
+}
 
 interface AppShellProps {
   loadingSkeleton?: ReactNode;
-  children: (user: ActiveStaffSession) => ReactNode;
+  children: ReactNode | ((user: ActiveStaffSession) => ReactNode);
 }
 
 export function AppShell({ loadingSkeleton, children }: AppShellProps) {
@@ -67,30 +90,106 @@ export function AppShell({ loadingSkeleton, children }: AppShellProps) {
   const [mobileMoreOpen, setMobileMoreOpen] = useState(false);
 
   const isAuthLoading = currentUser === undefined;
-  const isActiveStaff = currentUser !== undefined && currentUser !== null && currentUser.status === "active";
+  const isActiveStaff =
+    currentUser !== undefined && currentUser !== null && currentUser.status === "active";
 
-  const canReadSync =
-    isActiveStaff && currentUser.permissions.includes("sync:read");
-  const canManageEmail =
-    isActiveStaff && currentUser.permissions.includes("campaigns:manage");
+  const canReadSync = isActiveStaff && currentUser.permissions.includes("sync:read");
+  const canManageEmail = isActiveStaff && currentUser.permissions.includes("campaigns:manage");
   const canManageAutomations =
     isActiveStaff && currentUser.permissions.includes("automations:manage");
-  const canCheckIn =
-    isActiveStaff && currentUser.permissions.includes("attendance:checkin");
+  const canCheckIn = isActiveStaff && currentUser.permissions.includes("attendance:checkin");
+  const canAccessStaffAdmin =
+    isActiveStaff &&
+    (currentUser.permissions.includes("users:manage") ||
+      currentUser.permissions.includes("audit:read"));
 
-  const navItems = [
-    { href: "/", label: "Overview", icon: Activity, visible: true },
-    { href: "/participants", label: "Participants", icon: Users, visible: true },
-    { href: "/checkin", label: "Check-in", icon: UserCheck, visible: canCheckIn },
-    { href: "/campaigns", label: "Campaigns", icon: Send, visible: canManageEmail },
-    { href: "/automations", label: "Automations", icon: Clock, visible: canManageAutomations },
-    { href: "/email", label: "Email", icon: Mail, visible: canManageEmail },
-    { href: "/sync", label: "Sync Logs", icon: RefreshCw, visible: canReadSync },
+  const allNavItems: NavGroupItem[] = [
+    { href: "/", label: "Overview", icon: Activity, group: "operations" as const, visible: true },
+    {
+      href: "/participants",
+      label: "Participants",
+      icon: Users,
+      group: "operations" as const,
+      visible: true,
+    },
+    {
+      href: "/checkin",
+      label: "Check-in",
+      icon: UserCheck,
+      group: "operations" as const,
+      visible: canCheckIn,
+    },
+    {
+      href: "/campaigns",
+      label: "Campaigns",
+      icon: Send,
+      group: "messaging" as const,
+      visible: canManageEmail,
+    },
+    {
+      href: "/automations",
+      label: "Automations",
+      icon: Clock,
+      group: "messaging" as const,
+      visible: canManageAutomations,
+    },
+    {
+      href: "/email",
+      label: "Email",
+      icon: Mail,
+      group: "messaging" as const,
+      visible: canManageEmail,
+    },
+    {
+      href: "/sync",
+      label: "Sync Logs",
+      icon: RefreshCw,
+      group: "administration" as const,
+      visible: canReadSync,
+    },
+    {
+      href: "/staff",
+      label: "Staff & Audit",
+      icon: ShieldCheck,
+      group: "administration" as const,
+      visible: canAccessStaffAdmin,
+    },
   ].filter((item) => item.visible);
 
-  const primaryItems = navItems.filter((item) => PRIMARY_NAV_HREFS.has(item.href));
-  const overflowItems = navItems.filter((item) => !PRIMARY_NAV_HREFS.has(item.href));
+  const sidebarGroups: Array<{
+    key: "operations" | "messaging" | "administration";
+    heading: string;
+    items: NavGroupItem[];
+  }> = [
+    {
+      key: "operations" as const,
+      heading: "Operations",
+      items: allNavItems.filter((item) => item.group === "operations"),
+    },
+    {
+      key: "messaging" as const,
+      heading: "Messaging",
+      items: allNavItems.filter((item) => item.group === "messaging"),
+    },
+    {
+      key: "administration" as const,
+      heading: "Administration",
+      items: allNavItems.filter((item) => item.group === "administration"),
+    },
+  ].filter((group) => group.items.length > 0);
+
+  const primaryItems = allNavItems.filter((item) => PRIMARY_NAV_HREFS.has(item.href));
+  const overflowItems = allNavItems.filter((item) => !PRIMARY_NAV_HREFS.has(item.href));
   const isOverflowActive = overflowItems.some((item) => item.href === pathname);
+
+  const routeMeta = ROUTE_TITLES[pathname] ?? {
+    eyebrow: "Workspace",
+    title: "PROJECT B.E.S.T Event Hub",
+  };
+
+  const activeSkeleton = loadingSkeleton ?? (
+    <PageSkeleton variant={resolveRouteSkeletonVariant(pathname)} />
+  );
 
   async function handleSignOut() {
     setSigningOut(true);
@@ -105,240 +204,224 @@ export function AppShell({ loadingSkeleton, children }: AppShellProps) {
   }
 
   return (
-    <div className="flex min-h-dvh flex-col bg-[var(--canvas)] pb-24 md:pb-10">
-      <header className="sticky top-0 z-40 border-b border-[var(--hairline)] bg-[var(--surface)]/95 backdrop-blur-md">
-        <div className="pb-circuit-hairline" aria-hidden="true" />
-        <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between gap-3 px-4 lg:px-8">
+    <div className="flex min-h-dvh flex-col bg-[var(--canvas)] md:h-dvh md:flex-row md:overflow-hidden">
+      {/* Desktop Independent Scrollable Sidebar (md+) */}
+      <aside
+        aria-label="Primary workspace navigation"
+        className="hidden md:flex md:w-64 md:shrink-0 md:flex-col md:border-r md:border-[var(--hairline)] md:bg-[var(--surface)]"
+      >
+        <div className="pb-circuit-hairline shrink-0" aria-hidden="true" />
+        <div className="flex h-16 shrink-0 items-center border-b border-[var(--hairline)] px-4">
           <Link href="/" className="shrink-0 rounded-lg focus-visible:outline-none">
             <BrandMark />
           </Link>
+        </div>
 
-          {/* Center workspace navigation: steady pill skeletons while auth hydrates */}
+        <nav className="flex-1 space-y-5 overflow-y-auto overscroll-contain px-3 py-4">
           {isAuthLoading && (
-            <div
-              className="hidden items-center gap-2 md:flex"
-              aria-busy="true"
-              aria-label="Loading navigation"
-            >
-              {[84, 96, 84, 88, 80].map((w, idx) => (
-                <div
-                  key={idx}
-                  className="best-skeleton h-8 rounded-lg"
-                  style={{ width: `${w}px` }}
-                />
+            <div className="space-y-5" aria-busy="true" aria-label="Loading navigation">
+              {[3, 3, 2].map((count, groupIdx) => (
+                <div key={groupIdx} className="space-y-2">
+                  <div className="best-skeleton mx-2 h-3 w-20 rounded" />
+                  <div className="space-y-1.5">
+                    {Array.from({ length: count }).map((_, slot) => (
+                      <div key={slot} className="best-skeleton h-10 w-full rounded-lg" />
+                    ))}
+                  </div>
+                </div>
               ))}
             </div>
           )}
 
-          {/* Desktop navigation (lg+): single-line horizontal links */}
-          {isActiveStaff && (
-            <nav
-              aria-label="Workspace modules"
-              className="hidden items-center gap-1 lg:flex"
-            >
-              {navItems.map((item) => {
-                const Icon = item.icon;
-                const active = pathname === item.href;
-                return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    className={`inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg px-2.5 text-[13px] font-medium whitespace-nowrap transition-colors duration-150 ${
-                      active
-                        ? "bg-[var(--primary-surface)] text-[var(--ink)]"
-                        : "text-[var(--body)] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-[var(--canvas-soft)] [@media(hover:hover)_and_(pointer:fine)]:hover:text-[var(--ink)]"
-                    }`}
-                  >
-                    <Icon
-                      className={`h-4 w-4 shrink-0 ${
-                        active ? "text-[var(--primary-ink)]" : "text-[var(--muted)]"
-                      }`}
-                      strokeWidth={1.75}
-                      aria-hidden="true"
-                    />
-                    <span className="whitespace-nowrap">{item.label}</span>
-                  </Link>
-                );
-              })}
-            </nav>
+          {isActiveStaff &&
+            sidebarGroups.map((group) => (
+              <div key={group.key}>
+                <span className="block px-2.5 font-mono text-[11px] font-medium uppercase tracking-[0.088em] text-[var(--muted)]">
+                  {group.heading}
+                </span>
+                <div className="mt-1.5 flex flex-col gap-1">
+                  {group.items.map((item) => {
+                    const Icon = item.icon;
+                    const active = pathname === item.href;
+                    return (
+                      <Link
+                        key={item.href}
+                        href={item.href}
+                        className={`flex h-10 items-center gap-2.5 rounded-lg px-2.5 text-sm font-medium whitespace-nowrap transition-colors duration-150 ${
+                          active
+                            ? "bg-[var(--primary-surface)] text-[var(--ink)]"
+                            : "text-[var(--body)] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-[var(--canvas-soft)] [@media(hover:hover)_and_(pointer:fine)]:hover:text-[var(--ink)]"
+                        }`}
+                      >
+                        <Icon
+                          className={`h-4 w-4 shrink-0 ${
+                            active ? "text-[var(--primary-ink)]" : "text-[var(--muted)]"
+                          }`}
+                          strokeWidth={1.75}
+                          aria-hidden="true"
+                        />
+                        <span className="whitespace-nowrap">{item.label}</span>
+                      </Link>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
+        </nav>
+
+        <div className="shrink-0 border-t border-[var(--hairline)] bg-[var(--canvas-soft)]/50 p-3">
+          {isAuthLoading ? (
+            <div className="best-skeleton h-12 w-full rounded-xl" />
+          ) : currentUser ? (
+            <div className="flex items-center justify-between gap-2 rounded-xl border border-[var(--hairline)] bg-[var(--surface)] px-3 py-2.5">
+              <div className="min-w-0">
+                <p className="truncate text-xs font-medium text-[var(--ink)]">
+                  {currentUser.name}
+                </p>
+                <p className="truncate font-mono text-[11px] text-[var(--muted)]">
+                  {currentUser.email}
+                </p>
+              </div>
+              <span className="inline-flex shrink-0 items-center rounded-full border border-[var(--hairline-strong)] bg-[var(--canvas-soft)] px-2 py-0.5 font-mono text-[11px] whitespace-nowrap text-[var(--body)]">
+                {currentUser.role === "super_admin"
+                  ? "Root"
+                  : currentUser.role === "admin"
+                    ? "Admin"
+                    : "Desk"}
+              </span>
+            </div>
+          ) : (
+            <p className="px-1 font-mono text-xs text-[var(--muted)]">Session inactive</p>
           )}
-
-          {/* Tablet navigation (md only): primary tabs + More dropdown to prevent crowding */}
-          {isActiveStaff && (
-            <nav
-              aria-label="Tablet workspace modules"
-              className="hidden items-center gap-1 md:flex lg:hidden"
-            >
-              {primaryItems.map((item) => {
-                const Icon = item.icon;
-                const active = pathname === item.href;
-                return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    className={`inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg px-2.5 text-[13px] font-medium whitespace-nowrap transition-colors duration-150 ${
-                      active
-                        ? "bg-[var(--primary-surface)] text-[var(--ink)]"
-                        : "text-[var(--body)] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-[var(--canvas-soft)] [@media(hover:hover)_and_(pointer:fine)]:hover:text-[var(--ink)]"
-                    }`}
-                  >
-                    <Icon
-                      className={`h-4 w-4 shrink-0 ${
-                        active ? "text-[var(--primary-ink)]" : "text-[var(--muted)]"
-                      }`}
-                      strokeWidth={1.75}
-                      aria-hidden="true"
-                    />
-                    <span className="whitespace-nowrap">{item.label}</span>
-                  </Link>
-                );
-              })}
-
-              {overflowItems.length > 0 && (
-                <Menu as="div" className="relative">
-                  <MenuButton
-                    className={`inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg px-2.5 text-[13px] font-medium whitespace-nowrap transition-colors duration-150 ${
-                      isOverflowActive
-                        ? "bg-[var(--primary-surface)] text-[var(--ink)]"
-                        : "text-[var(--body)] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-[var(--canvas-soft)] [@media(hover:hover)_and_(pointer:fine)]:hover:text-[var(--ink)]"
-                    }`}
-                  >
-                    <MoreHorizontal
-                      className={`h-4 w-4 shrink-0 ${
-                        isOverflowActive ? "text-[var(--primary-ink)]" : "text-[var(--muted)]"
-                      }`}
-                      strokeWidth={1.75}
-                      aria-hidden="true"
-                    />
-                    <span>More</span>
-                    <ChevronDown className="h-3.5 w-3.5 text-[var(--muted)]" strokeWidth={1.75} aria-hidden="true" />
-                  </MenuButton>
-
-                  <MenuItems
-                    transition
-                    anchor="bottom end"
-                    className="z-50 mt-2 w-52 origin-top-right rounded-xl border border-[var(--hairline-strong)] bg-[var(--surface)] p-1.5 shadow-lg transition-[transform,opacity] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] focus:outline-none data-[closed]:scale-95 data-[closed]:opacity-0"
-                  >
-                    {overflowItems.map((item) => {
-                      const Icon = item.icon;
-                      const active = pathname === item.href;
-                      return (
-                        <MenuItem key={item.href}>
-                          <Link
-                            href={item.href}
-                            className={`flex h-10 items-center gap-2.5 rounded-lg px-3 text-sm font-medium whitespace-nowrap transition-colors duration-150 ${
-                              active
-                                ? "bg-[var(--primary-surface)] text-[var(--ink)]"
-                                : "text-[var(--body)] data-[focus]:bg-[var(--canvas-soft)] data-[focus]:text-[var(--ink)]"
-                            }`}
-                          >
-                            <Icon
-                              className={`h-4 w-4 shrink-0 ${
-                                active ? "text-[var(--primary-ink)]" : "text-[var(--muted)]"
-                              }`}
-                              strokeWidth={1.75}
-                              aria-hidden="true"
-                            />
-                            <span className="whitespace-nowrap">{item.label}</span>
-                          </Link>
-                        </MenuItem>
-                      );
-                    })}
-                  </MenuItems>
-                </Menu>
-              )}
-            </nav>
-          )}
-
-          {/* Right control cluster */}
-          <div className="flex shrink-0 items-center gap-2">
-            {isAuthLoading ? (
-              <>
-                <div className="best-skeleton hidden h-7 w-24 rounded-full xl:block" />
-                <ThemeToggle />
-                <div className="best-skeleton hidden h-11 w-24 rounded-lg sm:block" />
-              </>
-            ) : (
-              <>
-                {currentUser && (
-                  <span
-                    title={`${currentUser.name} (${currentUser.email})`}
-                    className="hidden shrink-0 items-center rounded-full border border-[var(--hairline-strong)] bg-[var(--canvas-soft)] px-3 py-1 font-mono text-xs whitespace-nowrap text-[var(--body)] xl:inline-flex"
-                  >
-                    {ROLE_LABELS[currentUser.role]}
-                  </span>
-                )}
-                <ThemeToggle />
-                {currentUser && (
-                  <button
-                    type="button"
-                    onClick={handleSignOut}
-                    disabled={signingOut}
-                    aria-label={signingOut ? "Signing out" : "Sign out"}
-                    className="inline-flex h-11 min-w-11 shrink-0 items-center justify-center gap-2 rounded-lg border border-[var(--hairline-strong)] bg-[var(--surface)] px-3 text-sm font-medium whitespace-nowrap text-[var(--ink)] transition-[transform,color,background-color,border-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.97] disabled:opacity-60 [@media(hover:hover)_and_(pointer:fine)]:hover:border-[var(--muted)]"
-                  >
-                    <LogOut className="h-4 w-4 shrink-0 text-[var(--muted)]" strokeWidth={1.75} aria-hidden="true" />
-                    <span className="hidden whitespace-nowrap sm:inline">
-                      {signingOut ? "Signing out..." : "Sign out"}
-                    </span>
-                  </button>
-                )}
-              </>
-            )}
-          </div>
         </div>
-      </header>
+      </aside>
 
-      <main className="mx-auto flex w-full max-w-[1200px] flex-1 flex-col gap-6 px-4 pt-6 lg:px-8 lg:pt-8">
-        {isAuthLoading && (loadingSkeleton ?? <PageSkeleton variant="overview" />)}
+      {/* Right Column: Compact Sticky Top Utility Bar + Scrollable Main Workspace */}
+      <div className="flex min-w-0 flex-1 flex-col md:h-dvh md:overflow-hidden">
+        <header className="sticky top-0 z-30 shrink-0 border-b border-[var(--hairline)] bg-[var(--surface)]/95 backdrop-blur-md">
+          <div className="pb-circuit-hairline md:hidden" aria-hidden="true" />
+          <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between gap-3 px-4 md:px-8">
+            <div className="flex min-w-0 items-center gap-3">
+              <Link href="/" className="shrink-0 rounded-lg focus-visible:outline-none md:hidden">
+                <BrandMark />
+              </Link>
+              <div className="hidden min-w-0 items-baseline gap-2.5 md:flex">
+                <span className="font-mono text-[11px] font-medium uppercase tracking-[0.088em] whitespace-nowrap text-[var(--muted)]">
+                  {routeMeta.eyebrow}
+                </span>
+                <span className="text-[var(--hairline-strong)]" aria-hidden="true">
+                  /
+                </span>
+                <span className="block truncate font-[family-name:var(--font-display)] text-base font-medium text-[var(--ink)]">
+                  {routeMeta.title}
+                </span>
+              </div>
+            </div>
 
-        {currentUser === null && (
-          <section className="rounded-xl border border-[var(--hairline)] bg-[var(--surface)] p-6">
-            <h1 className="font-[family-name:var(--font-display)] text-xl font-medium text-[var(--ink)]">
-              Session verification required
-            </h1>
-            <p className="mt-2 text-sm text-[var(--body)]">
-              Your session is no longer active. Return to the sign-in screen to authenticate.
-            </p>
-            <button
-              type="button"
-              onClick={() => router.replace("/sign-in")}
-              className="mt-4 inline-flex h-11 shrink-0 items-center justify-center rounded-lg bg-[var(--primary)] px-4 text-sm font-medium whitespace-nowrap text-[var(--on-primary)] transition-[transform,color,background-color,border-color] duration-150 active:scale-[0.97]"
-            >
-              Go to sign in
-            </button>
-          </section>
-        )}
+            <div className="flex shrink-0 items-center gap-2">
+              {isAuthLoading ? (
+                <>
+                  <div className="best-skeleton hidden h-7 w-24 rounded-full sm:block" />
+                  <ThemeToggle />
+                  <div className="best-skeleton hidden h-11 w-24 rounded-lg sm:block" />
+                </>
+              ) : (
+                <>
+                  {canReadSync && (
+                    <Link
+                      href="/sync"
+                      className="hidden h-9 shrink-0 items-center gap-1.5 rounded-full border border-[var(--hairline-strong)] bg-[var(--canvas-soft)] px-3 font-mono text-xs whitespace-nowrap text-[var(--body)] transition-colors duration-150 lg:inline-flex [@media(hover:hover)_and_(pointer:fine)]:hover:border-[var(--muted)] [@media(hover:hover)_and_(pointer:fine)]:hover:text-[var(--ink)]"
+                    >
+                      <RefreshCw className="h-3.5 w-3.5 shrink-0 text-[var(--primary-ink)]" strokeWidth={1.75} aria-hidden="true" />
+                      <span>Sync Logs</span>
+                    </Link>
+                  )}
+                  {currentUser && (
+                    <span
+                      title={`${currentUser.name} (${currentUser.email})`}
+                      className="hidden shrink-0 items-center rounded-full border border-[var(--hairline-strong)] bg-[var(--canvas-soft)] px-3 py-1 font-mono text-xs whitespace-nowrap text-[var(--body)] sm:inline-flex"
+                    >
+                      {ROLE_LABELS[currentUser.role]}
+                    </span>
+                  )}
+                  <ThemeToggle />
+                  {currentUser && (
+                    <button
+                      type="button"
+                      onClick={handleSignOut}
+                      disabled={signingOut}
+                      aria-label={signingOut ? "Signing out" : "Sign out"}
+                      className="inline-flex h-11 min-w-11 shrink-0 items-center justify-center gap-2 rounded-lg border border-[var(--hairline-strong)] bg-[var(--surface)] px-3 text-sm font-medium whitespace-nowrap text-[var(--ink)] transition-[transform,color,background-color,border-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.97] disabled:opacity-60 [@media(hover:hover)_and_(pointer:fine)]:hover:border-[var(--muted)]"
+                    >
+                      <LogOut className="h-4 w-4 shrink-0 text-[var(--muted)]" strokeWidth={1.75} aria-hidden="true" />
+                      <span className="hidden whitespace-nowrap sm:inline">
+                        {signingOut ? "Signing out..." : "Sign out"}
+                      </span>
+                    </button>
+                  )}
+                </>
+              )}
+            </div>
+          </div>
+        </header>
 
-        {currentUser && currentUser.status === "disabled" && (
-          <section
-            role="alert"
-            className="rounded-xl border border-[var(--err)]/40 bg-[var(--surface)] p-6"
-          >
-            <div className="flex items-start gap-3">
-              <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-[var(--err)]" strokeWidth={1.75} aria-hidden="true" />
-              <div className="min-w-0 flex-1">
+        <main className="flex-1 md:overflow-y-auto overscroll-contain">
+          <div className="mx-auto flex w-full max-w-[1200px] flex-col gap-6 px-4 pt-6 pb-24 md:px-8 md:pt-8 md:pb-10">
+            {isAuthLoading && activeSkeleton}
+
+            {currentUser === null && (
+              <section className="rounded-xl border border-[var(--hairline)] bg-[var(--surface)] p-6">
                 <h1 className="font-[family-name:var(--font-display)] text-xl font-medium text-[var(--ink)]">
-                  Staff access revoked
+                  Session verification required
                 </h1>
-                <p className="mt-1 text-sm text-[var(--body)]">
-                  The account <span className="font-mono text-[var(--ink)]">{currentUser.email}</span> is currently disabled. Contact a Super Admin to restore access.
+                <p className="mt-2 text-sm text-[var(--body)]">
+                  Your session is no longer active. Return to the sign-in screen to authenticate.
                 </p>
                 <button
                   type="button"
-                  onClick={handleSignOut}
-                  disabled={signingOut}
+                  onClick={() => router.replace("/sign-in")}
                   className="mt-4 inline-flex h-11 shrink-0 items-center justify-center rounded-lg bg-[var(--primary)] px-4 text-sm font-medium whitespace-nowrap text-[var(--on-primary)] transition-[transform,color,background-color,border-color] duration-150 active:scale-[0.97]"
                 >
-                  Sign out
+                  Go to sign in
                 </button>
-              </div>
-            </div>
-          </section>
-        )}
+              </section>
+            )}
 
-        {isActiveStaff && children(currentUser)}
-      </main>
+            {currentUser && currentUser.status === "disabled" && (
+              <section
+                role="alert"
+                className="rounded-xl border border-[var(--err)]/40 bg-[var(--surface)] p-6"
+              >
+                <div className="flex items-start gap-3">
+                  <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-[var(--err)]" strokeWidth={1.75} aria-hidden="true" />
+                  <div className="min-w-0 flex-1">
+                    <h1 className="font-[family-name:var(--font-display)] text-xl font-medium text-[var(--ink)]">
+                      Staff access revoked
+                    </h1>
+                    <p className="mt-1 text-sm text-[var(--body)]">
+                      The account <span className="font-mono text-[var(--ink)]">{currentUser.email}</span> is currently disabled. Contact a Super Admin to restore access.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={handleSignOut}
+                      disabled={signingOut}
+                      className="mt-4 inline-flex h-11 shrink-0 items-center justify-center rounded-lg bg-[var(--primary)] px-4 text-sm font-medium whitespace-nowrap text-[var(--on-primary)] transition-[transform,color,background-color,border-color] duration-150 active:scale-[0.97]"
+                    >
+                      Sign out
+                    </button>
+                  </div>
+                </div>
+              </section>
+            )}
+
+            {isActiveStaff && (
+              <StaffSessionContext.Provider value={currentUser}>
+                {typeof children === "function" ? children(currentUser) : children}
+              </StaffSessionContext.Provider>
+            )}
+          </div>
+        </main>
+      </div>
 
       {/* Mobile bottom bar loading skeleton matching exact 4-slot layout */}
       {isAuthLoading && (

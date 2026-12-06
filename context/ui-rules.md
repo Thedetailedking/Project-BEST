@@ -6,7 +6,7 @@ Mandatory composition, custom-control, loading-choreography, motion, and respons
 
 ## 1. Screen Clarity & Control-Plane Reading Order
 Inspired by `walma.ai`'s unified operations hub layout, every screen must immediately answer four questions:
-1. *Where am I?* (persistent 3-zone header on desktop / compact header + bottom bar on mobile; zero redundant breadcrumb clutter)
+1. *Where am I?* (persistent left scrollable sidebar + compact top utility bar on desktop `md:`/`lg+`; compact top bar + 4-slot bottom bar + `More` bottom drawer on mobile `< 768px`)
 2. *What matters here?* (4-column KPI telemetry row or primary status header → inset workspace panel → scannable table/list)
 3. *What is the primary action?* (one solid `--primary` CTA per view; secondary actions use `--surface` + `--hairline-strong`)
 4. *What happens next?* (immediate `<16ms` visual press feedback and explicit pending/confirmation state)
@@ -33,7 +33,7 @@ Build every interactive control to match `context/ui-tokens.md` using `@headless
 ---
 
 ## 4. Loading Choreography, Skeletons & Interaction Physics (Layers 3 & 4)
-- **Persistent App Shell:** Keep already-mounted top headers and mobile bottom navigation bars solid across route switches—**only** skeletonize the dynamic content region that is actually loading.
+- **Persistent App Shell (`(workspace)/layout.tsx` + `AppShell.tsx`):** Keep the desktop `w-64` scrollable sidebar (`overflow-y-auto`), compact top utility bar, and mobile bottom bar mounted across route switches—only skeletonize the dynamic `<main>` content region (`flex-1 md:overflow-y-auto`) using route-matched shapes (`resolveRouteSkeletonVariant(pathname)` in `PageSkeleton.tsx`) that mirror the exact target screen.
 - **Layout-Accurate Shimmer Skeletons:** Match each route's exact geometry (`kpi-row` 4-card strip, `mtbl` table rows, detail drawer) using `--canvas-soft` blocks so transitions happen with zero layout shift (CLS = 0).
 - **Interaction & Motion Physics (Strict Rules):**
   - **Zero Animation on 100x/Day Keyboard Actions:** Search input filtering, table row focus movement, and quick check-in keystrokes must respond instantaneously with no entrance transition.

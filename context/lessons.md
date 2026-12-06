@@ -66,3 +66,9 @@
 - **Evidence:** Phase 7 UI/Apps Script audit caught `everyMinutes(2)` in `apps-script/Code.gs`, reload nav flash (`Overview` + `Participants` jumping to 7 tabs), crammed mobile bottom bar without a `More` drawer, and light-theme `--canvas`/`--surface` contrast flatness (`#f7f8fa` vs `#ffffff`).
 - **Structural Guard:** Allowed `.everyMinutes(...)` set assertion in `tests/apps-script-contract.test.ts`, plus light-mode token, `white-space: nowrap`, pill badge, `icon.svg`, and `loading.tsx` assertions in `tests/ui-craft-guard.test.ts`.
 - **Applies To:** `apps-script/Code.gs`, `src/components/AppShell.tsx`, `src/app/globals.css`, `src/components/ui/PageSkeleton.tsx`, and all view components.
+
+### Keep Client-Bundled `src/features/*` Imports Extensionless & Mount Shared Shells in App Router Route Groups
+- **Rule:** Inside `src/features/*` modules imported by Next.js client components, use extensionless relative imports (`./rbac`, `../auth/rbac`) rather than `.js` extensions (reserving `.js` relative imports for `convex/*.ts` ESM resolution), and wrap authenticated multi-route navigation shells in a Next.js App Router route group `(workspace)/layout.tsx` paired with route-matched `PageSkeleton` variants so sidebar/top-bar chrome never remounts or flashes mismatched skeletons across page switches.
+- **Evidence:** Phase 8 `next build` Turbopack failed initially resolving `../auth/rbac.js` and `./rbac.js` inside client-bundled `backup.ts` and `staffAdmin.ts`, and prior un-grouped pages unmounted `<AppShell>` on every client link transition.
+- **Structural Guard:** Production `pnpm build` + `(workspace)/layout.tsx`, `PageSkeleton` 8-variant, and `AppShell` scroll assertions in `tests/ui-craft-guard.test.ts`.
+- **Applies To:** `src/features/**/*`, `src/app/(workspace)/**/*`, `src/components/AppShell.tsx`, `src/components/ui/PageSkeleton.tsx`.

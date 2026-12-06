@@ -12,7 +12,7 @@ import {
   UserCheck,
   Users,
 } from "lucide-react";
-import { AppShell, type ActiveStaffSession } from "@/components/AppShell";
+import { useStaffSession, type ActiveStaffSession } from "@/components/AppShell";
 import { PageSkeleton } from "@/components/ui/PageSkeleton";
 import { participantsApi } from "@/features/participants/convexRef";
 
@@ -374,9 +374,6 @@ function DashboardContent({ user }: { user: ActiveStaffSession }) {
 }
 
 export function DashboardView() {
-  return (
-    <AppShell loadingSkeleton={<PageSkeleton variant="overview" label="Loading dashboard" />}>
-      {(user) => <DashboardContent user={user} />}
-    </AppShell>
-  );
+  const user = useStaffSession();
+  return <DashboardContent user={user} />;
 }

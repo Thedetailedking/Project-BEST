@@ -63,3 +63,4 @@ export {
   listCheckInRoster,
   retryWalkInWriteback,
 } from "./checkin.js";
+export { exportWorkspaceBackup, restoreWorkspaceBackup } from "./ops.js";
