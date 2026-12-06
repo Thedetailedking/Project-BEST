@@ -10,6 +10,19 @@
 
 ## Current Status
 
+- **Phase 7 — Check-in & Walk-ins (Complete & Verified 2026-12-06):**
+  - **Implemented Scope (`convex/`, `src/features/checkin/`, `src/app/api/checkin/route.ts`, `src/proxy.ts`, `apps-script/`, `src/components/`, `src/app/checkin/page.tsx`, `vitest.config.ts`, `tests/`):**
+    - Built pure check-in schemas, crypto-free Nigerian phone normalization, walk-in duplicate match scoring (`findPossibleWalkInMatches`), live attendance stats (`computeAttendanceStats`), and HMAC-SHA256 write-back request auth (`src/features/checkin/{schemas,matching,service,convexRef}.ts`).
+    - Added `attendance` (`by_attendance_key`, `by_participant_id`, `by_status_checked_in_at`) and `walk_in_writebacks` (`by_status_created_at`, `by_status_attempts_created_at`, `by_participant_id`) to `convex/schema.ts`; implemented server-authorized `listCheckInRoster` (enforcing `redactParticipantForMinimalRole` for `checkin_staff`), atomic duplicate-blocked `checkInParticipant`, `attendance:correct`-gated `correctAttendanceRecord`, walk-in match warning & `createWalkInParticipant` (`walkin:<uuid>` + `walk_in_writebacks`), `retryWalkInWriteback`, and index-bounded `pullPendingWritebacksInternal` / `ackWritebacksInternal` (`convex/checkin.ts`, re-exported via `convex/functions.ts`), plus Node HMAC re-verification `handleSignedWritebackAction` (`convex/checkinActions.ts`, invoked directly via `checkinActions` to keep `"use node"` / `node:crypto` out of the V8 `functions.ts` bundle) and live attendance totals in `convex/participants.ts:getDashboardSummary`.
+    - Added `POST /api/checkin` (`src/app/api/checkin/route.ts`), bypassed `/api/checkin` in `src/proxy.ts`, and extended `apps-script/Code.gs` (`syncWalkInsWriteback_`, `syncWalkInsToSheet`) + `apps-script/README.md` for signed pull/ack Google Sheet write-back.
+    - Built `/checkin` (`src/app/checkin/page.tsx`, `src/components/CheckInView.tsx`) with `ConvexError` message extraction, empty-state CTAs, walk-in match warning modal, reversal modal, and write-back queue panel; added Rich Moment #1 (*Live Attendance Pulse* with GPU `scaleX` bar) in `src/components/DashboardView.tsx` and `"Check-in"` nav link in `src/components/AppShell.tsx`.
+    - Locked in `transition-[width|height]` check (`tests/ui-craft-guard.test.ts`) and `by_status_attempts_created_at` retry bound (`tests/convex-checkin.test.ts` + `context/lessons.md`).
+  - **Verification Evidence (Confirmed):**
+    - `pnpm tsc --noEmit` → passed (`0` errors); `pnpm lint` → passed (`0` errors/warnings).
+    - `pnpm test:coverage` → `20` test files, `57/57` tests passed (`88.26%` statements / `71.13%` branch / `93.45%` functions / `88.81%` lines; `src/features/checkin/*`: `94.52%`, `convex/checkin.ts`: `88.96%`, `convex/checkinActions.ts`: `90%`).
+    - `pnpm build` → Next.js `16.5.0` Turbopack compiled `/`, `/checkin`, `/api/checkin`, and all 16 routes + Proxy.
+    - `graphify update .` → synced (`1395` nodes, `2460` edges) and verified via `graphify query "checkInParticipant"`; independent `/review` returned **`PASS`** (`.graph/runs/phase-7-checkin-walkins.md`).
+
 - **Phase 6 — Automations (Complete & Verified 2026-12-06):**
   - **Implemented Scope (`convex/`, `src/features/automations/`, `src/components/`, `src/app/automations/page.tsx`, `vitest.config.ts`, `tests/`):**
     - Built pure automation schemas, IANA timezone validation, deterministic `auto:<automationId>:<participantId>:<occurrence>` idempotency keys, trigger-offset validation, timezone-aware `formatEventDateInTimezone`, and exponential backoff helpers (`src/features/automations/{schemas,schedule,convexRef}.ts`).

@@ -1,21 +1,20 @@
-# Memory — Phase 6 Complete & Live Handoff
+# Session Handoff — B.E.S.T Event Hub
 
-**Last updated:** 2026-12-06 00:35
-**Git branch:** `main` (clean after Phase 6 commit & push)
-**Active Blueprint / Graph Run:** `context/blueprints/phase-6-automations.md` & `.graph/runs/phase-6-automations.md` (`PASS`)
+- **Last Updated:** 2026-12-06
+- **Active Branch:** `main`
+- **Status:** Phase 7 (**Check-in & Walk-ins**) Complete, Verified & Synced to Convex (`moonlit-pika-99`)
+- **Live URL:** `https://proect-best.vercel.app` (auto-deploys from `origin/main`)
 
-## Completed This Session
-- Blueprinted, implemented, independently reviewed (`PASS`), synced to Convex (`moonlit-pika-99`), and pushed **Phase 5 — Campaigns & Templates** (`6b7b836`) and **Phase 6 — Automations**:
-  - Pure automations domain (`src/features/automations/{schemas,schedule,convexRef}.ts`).
-  - Convex schema (`event_settings`, `automations`, `automation_executions`, `email_logs.automation_id` in `convex/schema.ts`), `convex/automationsMutations.ts`, `convex/automations.ts`, `convex/crons.ts` (`process-due-automations` 1m interval), `convex/functions.ts`, new-registrant-only sync hook (`convex/sync.ts`), and `STATUS_RANK` webhook rollup (`convex/emailMutations.ts`).
-  - `/automations` workspace UI (`src/app/automations/page.tsx`, `src/components/AutomationsView.tsx`, `src/components/AppShell.tsx`) with event schedule/timezone editor (`settings:manage`), active toggle, execution logs, and retry controls.
-  - Compounding Trust Ratchet entry in `context/lessons.md` + `55`-exhausted-row starvation regression test in `tests/convex-automations.test.ts`.
-- Synced Convex schema indexes (`+9` indexes), `convex/crons.ts`, & functions via `npx convex dev --once` (`moonlit-pika-99`); no data backfill migration required (`email_logs.automation_id` is optional).
-- Verified `pnpm tsc --noEmit`, `pnpm lint`, `pnpm test:coverage` (`17` files, `51/51` tests, `88.32%` statements), `pnpm build`, and `graphify update .` (`1301` nodes, `2205` edges). See `context/progress-tracker.md`.
+## Completed Phases
+- **Phase 1–6:** Foundation, Google Sheet Sync & Participant Directory, Auth & Permissions, Email Campaigns, WhatsApp & Webhook Automations (all complete & deployed).
+- **Phase 7 — Check-in & Walk-ins:**
+  - Pure check-in domain, duplicate match warning (`findPossibleWalkInMatches`), live stats (`computeAttendanceStats`), and HMAC write-back auth (`src/features/checkin/{schemas,matching,service,convexRef}.ts`).
+  - Convex tables `attendance` and `walk_in_writebacks` (`convex/schema.ts`), server-authorized check-in/walk-in/correction functions (`convex/checkin.ts` via `convex/functions.ts`), and `"use node"` HMAC verification action (`convex/checkinActions.ts` invoked directly via `checkinActions`).
+  - `POST /api/checkin` signed write-back endpoint (`src/app/api/checkin/route.ts`), `src/proxy.ts` bypass, and `apps-script/Code.gs` (`syncWalkInsWriteback_`, `syncWalkInsToSheet`).
+  - Check-in Workspace (`/checkin`, `src/components/CheckInView.tsx`), Overview Live Attendance Pulse (`src/components/DashboardView.tsx`), and `"Check-in"` nav link (`src/components/AppShell.tsx`).
 
-## Unfinished Work & Current State
-- No uncommitted edits or blocked tasks remain (`Phases 1–6` complete & verified).
-- Vercel auto-deploys from `main` (`https://proect-best.vercel.app`).
+## Operational Reminder
+- Paste updated `apps-script/Code.gs` into the Google Sheet Apps Script editor so walk-in write-back (`syncWalkInsWriteback_` / `syncWalkInsToSheet`) targets `POST /api/checkin`.
 
-## Next Session Starts With
-1. `$graph start phase 7` (for **Phase 7 — Check-in & Walk-ins** in `context/build-plan.md`), or `/remember restore` to re-reconcile before starting.
+## Next Session
+- Start **Phase 8** with `$graph start phase 8`.

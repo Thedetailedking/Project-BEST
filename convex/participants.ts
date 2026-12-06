@@ -7,6 +7,7 @@ import {
 } from "convex/server";
 import { v } from "convex/values";
 import { hasPermission } from "../src/features/auth/rbac.js";
+import { computeAttendanceStats } from "../src/features/checkin/matching.js";
 import {
   serializeParticipantsCsv,
   serializeParticipantsJson,
@@ -119,13 +120,23 @@ export const getDashboardSummary = query({
     const canReadFull = hasPermission(user.role, "participants:read");
     const canReadSync = hasPermission(user.role, "sync:read");
 
-    const docs = await ctx.db
-      .query("participants")
-      .withIndex("by_created_at")
-      .order("desc")
-      .collect();
+    const [docs, attendanceRows] = await Promise.all([
+      ctx.db
+        .query("participants")
+        .withIndex("by_created_at")
+        .order("desc")
+        .collect(),
+      ctx.db.query("attendance").collect(),
+    ]);
     const records = docs.map(toParticipantRecord);
     const summary = computeParticipantSummary(records);
+    const attendance = computeAttendanceStats(
+      records.map((r) => ({ _id: r._id, origin: r.origin })),
+      attendanceRows.map((a) => ({
+        participant_id: a.participant_id,
+        status: a.status,
+      })),
+    );
 
     const latestSyncDoc = canReadSync
       ? await ctx.db.query("sync_logs").withIndex("by_started_at").order("desc").first()
@@ -152,6 +163,7 @@ export const getDashboardSummary = query({
 
     return {
       summary,
+      attendance,
       last_sync,
       recent_registrations: records
         .slice(0, 5)

@@ -9,6 +9,7 @@ import {
   Clock,
   MailCheck,
   RefreshCw,
+  UserCheck,
   Users,
 } from "lucide-react";
 import { AppShell, type ActiveStaffSession } from "@/components/AppShell";
@@ -63,7 +64,7 @@ function DashboardContent({ user }: { user: ActiveStaffSession }) {
     );
   }
 
-  const { summary, last_sync, recent_registrations } = data;
+  const { summary, attendance, last_sync, recent_registrations } = data;
   const emailHealthPct =
     summary.total > 0 ? Math.round((summary.valid_emails / summary.total) * 100) : 0;
 
@@ -211,6 +212,45 @@ function DashboardContent({ user }: { user: ActiveStaffSession }) {
               </div>
             </>
           )}
+        </div>
+      </section>
+
+      {/* Live Event Pulse & Check-in Telemetry Bar (Rich Moment #1) */}
+      <section
+        aria-label="Live check-in telemetry"
+        className="rounded-xl border border-[var(--hairline)] bg-[var(--surface)] p-4 sm:p-5"
+      >
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center gap-2.5">
+            <UserCheck className="h-5 w-5 text-[var(--primary-ink)]" strokeWidth={1.75} aria-hidden="true" />
+            <div>
+              <h2 className="font-[family-name:var(--font-display)] text-base font-medium text-[var(--ink)]">
+                Live Attendance Pulse
+              </h2>
+              <p className="font-mono text-xs tabular-nums text-[var(--muted)]">
+                {attendance.checked_in} checked in · {attendance.not_checked_in} remaining ·{" "}
+                <span className="text-[var(--accent-warm-ink)]">{attendance.walk_ins} walk-in(s)</span> ·{" "}
+                {attendance.attendance_pct}% attendance
+              </p>
+            </div>
+          </div>
+
+          <Link
+            href="/checkin"
+            className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-lg border border-[var(--hairline-strong)] bg-[var(--canvas-soft)] px-4 text-sm font-medium text-[var(--ink)] transition-[transform,border-color] duration-150 active:scale-[0.97] [@media(hover:hover)_and_(pointer:fine)]:hover:border-[var(--muted)]"
+          >
+            <span>Open check-in desk</span>
+            <ArrowRight className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+          </Link>
+        </div>
+
+        <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-[var(--canvas-soft)]">
+          <div
+            className="h-full w-full origin-left rounded-full bg-[var(--ok)] transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]"
+            style={{
+              transform: `scaleX(${Math.min(1, Math.max(0, attendance.attendance_pct / 100))})`,
+            }}
+          />
         </div>
       </section>
 

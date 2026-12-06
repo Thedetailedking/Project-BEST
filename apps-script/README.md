@@ -6,6 +6,7 @@
    - `SYNC_ENDPOINT_URL`: `https://<your-deployed-app>/api/sync`
    - `SYNC_SHARED_SECRET`: exact 64-char hex secret configured in your server `.env` (`SYNC_SHARED_SECRET`)
    - `SHEET_NAME` *(optional)*: sheet tab name if you have multiple tabs (defaults to the first tab)
-4. Reload the Google Sheet, authorize the script once, and use **B.E.S.T Sync → Full Resync Now** followed by **Install 2-Minute Trigger**.
+   - `CHECKIN_ENDPOINT_URL` *(optional)*: defaults automatically from `SYNC_ENDPOINT_URL` by replacing `/api/sync` with `/api/checkin` for walk-in Sheet write-back
+4. Reload the Google Sheet, authorize the script once, and use **B.E.S.T Sync → Full Resync Now** followed by **Install 2-Minute Trigger**. Walk-ins created at the check-in desk automatically write back to the Sheet during every sync cycle (or immediately via **B.E.S.T Sync → Sync Walk-ins to Sheet**).
 
 > **Security Note:** Never store `SYNC_SHARED_SECRET` inside spreadsheet cells. Keep it strictly inside Apps Script **Script Properties** and server environment variables.

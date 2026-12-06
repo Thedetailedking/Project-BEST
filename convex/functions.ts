@@ -55,3 +55,11 @@ export {
   saveEventSettings,
   setAutomationActive,
 } from "./automationsMutations.js";
+export {
+  checkInParticipant,
+  correctAttendanceRecord,
+  createWalkInParticipant,
+  findWalkInMatches,
+  listCheckInRoster,
+  retryWalkInWriteback,
+} from "./checkin.js";

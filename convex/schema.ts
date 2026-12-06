@@ -329,4 +329,40 @@ export default defineSchema({
     .index("by_status_scheduled_for", ["status", "scheduled_for"])
     .index("by_status_next_retry", ["status", "next_retry_at"])
     .index("by_provider_message_id", ["provider_message_id"]),
+
+  attendance: defineTable({
+    participant_id: v.id("participants"),
+    event_key: v.string(),
+    attendance_key: v.string(),
+    status: v.union(v.literal("checked_in"), v.literal("reversed")),
+    method: v.union(v.literal("staff_search"), v.literal("walk_in")),
+    walk_in: v.boolean(),
+    checked_in_at: v.number(),
+    checked_in_by: v.id("users"),
+    checked_in_by_name: v.string(),
+    correction_reason: v.optional(v.string()),
+    corrected_by: v.optional(v.id("users")),
+    corrected_by_name: v.optional(v.string()),
+    corrected_at: v.optional(v.number()),
+    created_at: v.number(),
+    updated_at: v.number(),
+  })
+    .index("by_attendance_key", ["attendance_key"])
+    .index("by_participant_id", ["participant_id"])
+    .index("by_status_checked_in_at", ["status", "checked_in_at"]),
+
+  walk_in_writebacks: defineTable({
+    participant_id: v.id("participants"),
+    sheet_id: v.string(),
+    status: v.union(v.literal("pending"), v.literal("synced"), v.literal("failed")),
+    attempts: v.number(),
+    last_error: v.optional(v.string()),
+    synced_at: v.optional(v.number()),
+    last_attempt_at: v.optional(v.number()),
+    created_at: v.number(),
+    updated_at: v.number(),
+  })
+    .index("by_status_created_at", ["status", "created_at"])
+    .index("by_status_attempts_created_at", ["status", "attempts", "created_at"])
+    .index("by_participant_id", ["participant_id"]),
 });

@@ -13,6 +13,9 @@ describe("Apps Script contract alignment", () => {
     expect(codeGs).toContain('timestampSec + "." + rawBody');
     expect(codeGs).toContain('"sha256=" + hmacSha256Hex_');
     expect(codeGs).toContain("PropertiesService.getScriptProperties()");
+    expect(codeGs).toContain("syncWalkInsWriteback_");
+    expect(codeGs).toContain('"/api/checkin"');
+    expect(codeGs).toContain('"ack_writeback"');
 
     const batchMatch = /var\s+BATCH_SIZE\s*=\s*(\d+)/.exec(codeGs);
     expect(batchMatch).not.toBeNull();

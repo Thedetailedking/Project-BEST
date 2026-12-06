@@ -13,6 +13,7 @@ import {
   RefreshCw,
   Send,
   ShieldAlert,
+  UserCheck,
   Users,
 } from "lucide-react";
 import { BrandMark } from "@/components/BrandMark";
@@ -89,9 +90,15 @@ export function AppShell({ loadingSkeleton, children }: AppShellProps) {
     currentUser !== null &&
     currentUser.permissions.includes("automations:manage");
 
+  const canCheckIn =
+    currentUser !== undefined &&
+    currentUser !== null &&
+    currentUser.permissions.includes("attendance:checkin");
+
   const navItems = [
     { href: "/", label: "Overview", icon: Activity, visible: true },
     { href: "/participants", label: "Participants", icon: Users, visible: true },
+    { href: "/checkin", label: "Check-in", icon: UserCheck, visible: canCheckIn },
     { href: "/campaigns", label: "Campaigns", icon: Send, visible: canManageEmail },
     { href: "/automations", label: "Automations", icon: Clock, visible: canManageAutomations },
     { href: "/email", label: "Email", icon: Mail, visible: canManageEmail },

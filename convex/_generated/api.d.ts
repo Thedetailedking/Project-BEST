@@ -13,6 +13,8 @@ import type * as automations from "../automations.js";
 import type * as automationsMutations from "../automationsMutations.js";
 import type * as campaigns from "../campaigns.js";
 import type * as campaignsMutations from "../campaignsMutations.js";
+import type * as checkin from "../checkin.js";
+import type * as checkinActions from "../checkinActions.js";
 import type * as crons from "../crons.js";
 import type * as email from "../email.js";
 import type * as emailMutations from "../emailMutations.js";
@@ -33,6 +35,8 @@ declare const fullApi: ApiFromModules<{
   automationsMutations: typeof automationsMutations;
   campaigns: typeof campaigns;
   campaignsMutations: typeof campaignsMutations;
+  checkin: typeof checkin;
+  checkinActions: typeof checkinActions;
   crons: typeof crons;
   email: typeof email;
   emailMutations: typeof emailMutations;

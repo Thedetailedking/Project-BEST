@@ -29,6 +29,10 @@ describe("UI craft structural guard (context/ui-rules.md)", () => {
         label: "invalid Tailwind arbitrary transition property 'colors'",
         regex: /transition-\[[^\]]*\bcolors\b[^\]]*\]/,
       },
+      {
+        label: "width/height transition (animate transform/scaleX instead)",
+        regex: /transition-\[[^\]]*\b(?:width|height)\b[^\]]*\]/,
+      },
       { label: "transition-all", regex: /\btransition-all\b/ },
       { label: "scale-0 entrance", regex: /\bscale-0\b/ },
       { label: "ease-in timing", regex: /\bease-in\b(?!-out)/ },

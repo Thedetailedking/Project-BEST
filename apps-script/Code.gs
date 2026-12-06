@@ -15,9 +15,26 @@ function onOpen() {
     .createMenu("B.E.S.T Sync")
     .addItem("Sync Changed Rows Now", "syncChangedRows")
     .addItem("Full Resync Now", "syncAllRows")
+    .addItem("Sync Walk-ins to Sheet", "syncWalkInsToSheet")
     .addSeparator()
     .addItem("Install 2-Minute Trigger", "installScheduledTrigger")
     .addToUi();
+}
+
+function syncWalkInsToSheet() {
+  var props = PropertiesService.getScriptProperties();
+  var endpoint = props.getProperty("SYNC_ENDPOINT_URL");
+  var secret = props.getProperty("SYNC_SHARED_SECRET");
+  if (!endpoint || !secret) {
+    throw new Error("Missing SYNC_ENDPOINT_URL or SYNC_SHARED_SECRET in Script Properties.");
+  }
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var configuredTab = props.getProperty("SHEET_NAME");
+  var sheet = configuredTab ? ss.getSheetByName(configuredTab) : ss.getSheets()[0];
+  if (!sheet) {
+    throw new Error("Target sheet not found.");
+  }
+  return syncWalkInsWriteback_(props, endpoint, secret, sheet);
 }
 
 function syncScheduled() {
@@ -99,7 +116,8 @@ function runSync_(triggerType, forceFull) {
 
   if (rowsToPush.length === 0) {
     Logger.log("B.E.S.T Sync: 0 changed rows.");
-    return { ok: true, pushed: 0 };
+    var writebackOnly = syncWalkInsWriteback_(props, endpoint, secret, sheet);
+    return { ok: true, pushed: 0, walkins_written: writebackOnly.written };
   }
 
   var sheetName = sheet.getName();
@@ -129,7 +147,114 @@ function runSync_(triggerType, forceFull) {
   }
 
   Logger.log("B.E.S.T Sync completed: pushed %s rows.", pushedTotal);
-  return { ok: true, pushed: pushedTotal };
+  var writebackSummary = syncWalkInsWriteback_(props, endpoint, secret, sheet);
+  return { ok: true, pushed: pushedTotal, walkins_written: writebackSummary.written };
+}
+
+function resolveCheckinEndpoint_(syncEndpoint) {
+  var props = PropertiesService.getScriptProperties();
+  var explicit = props.getProperty("CHECKIN_ENDPOINT_URL");
+  if (explicit) return explicit;
+  return syncEndpoint.replace(/\/api\/sync\/?$/, "/api/checkin");
+}
+
+function syncWalkInsWriteback_(props, syncEndpoint, secret, sheet) {
+  var checkinEndpoint = resolveCheckinEndpoint_(syncEndpoint);
+  var pullPayload = JSON.stringify({ action: "pull_pending", limit: 50 });
+  var pullRes = postSignedBatchWithRetry_(checkinEndpoint, secret, pullPayload);
+  var items = (pullRes && pullRes.result && pullRes.result.items) || [];
+  if (items.length === 0) {
+    return { written: 0 };
+  }
+
+  var values = sheet.getDataRange().getValues();
+  var headers = values.length > 0 ? values[0].map(function (h) { return String(h || "").trim(); }) : [];
+  var idColIdx = findHeaderIndex_(headers, ["Registration ID", "sheet_id", "Participant ID", "ID"]);
+  if (idColIdx === -1) {
+    headers.push("Registration ID");
+    idColIdx = headers.length - 1;
+    sheet.getRange(1, idColIdx + 1).setValue("Registration ID");
+  }
+
+  var existingIds = {};
+  for (var r = 1; r < values.length; r++) {
+    var val = String(values[r][idColIdx] || "").trim();
+    if (val) existingIds[val] = true;
+  }
+
+  var digestMap = loadDigestMap_(props);
+  var ackResults = [];
+  var written = 0;
+
+  for (var i = 0; i < items.length; i++) {
+    var item = items[i];
+    try {
+      if (!existingIds[item.sheet_id]) {
+        var rowArray = buildWalkInSheetRow_(headers, item);
+        sheet.appendRow(rowArray);
+        existingIds[item.sheet_id] = true;
+        var rowObj = {};
+        for (var c = 0; c < headers.length; c++) {
+          if (headers[c]) rowObj[headers[c]] = String(rowArray[c] || "").trim();
+        }
+        digestMap[sha256Hex_(JSON.stringify(rowObj)).slice(0, 20)] = Date.now();
+        written += 1;
+      }
+      ackResults.push({ writeback_id: item.writeback_id, ok: true });
+    } catch (err) {
+      ackResults.push({
+        writeback_id: item.writeback_id,
+        ok: false,
+        error: err && err.message ? String(err.message) : "Sheet append failed",
+      });
+    }
+  }
+
+  saveDigestMap_(props, digestMap);
+  postSignedBatchWithRetry_(
+    checkinEndpoint,
+    secret,
+    JSON.stringify({ action: "ack_writeback", results: ackResults }),
+  );
+  return { written: written };
+}
+
+function findHeaderIndex_(headers, aliases) {
+  for (var a = 0; a < aliases.length; a++) {
+    var target = aliases[a].toLowerCase();
+    for (var i = 0; i < headers.length; i++) {
+      if (String(headers[i] || "").trim().toLowerCase() === target) {
+        return i;
+      }
+    }
+  }
+  return -1;
+}
+
+function buildWalkInSheetRow_(headers, item) {
+  var row = new Array(headers.length);
+  for (var i = 0; i < headers.length; i++) row[i] = "";
+
+  var map = [
+    [["Registration ID", "sheet_id", "Participant ID", "ID"], item.sheet_id],
+    [["Full Name", "full_name", "Name"], item.full_name],
+    [["First Name", "first_name", "Given Name"], item.first_name || ""],
+    [["Last Name", "last_name", "Family Name", "Surname"], item.last_name || ""],
+    [["E-mail 1 - Value", "Email", "email", "E-mail"], item.email || ""],
+    [["Phone 1 - Value", "Phone", "phone", "Phone Number"], item.phone || ""],
+    [["Organization Department", "Team", "Department", "team_department"], item.team_department || ""],
+    [["Referrer", "Referral", "Referred By", "referrer"], item.referrer || ""],
+    [["Registration Source", "registration_source", "Labels", "Source"], item.registration_source || "Walk-in Desk"],
+    [["Registered At", "Timestamp", "registered_at", "Created At"], new Date(item.registered_at || Date.now()).toISOString()],
+  ];
+
+  for (var m = 0; m < map.length; m++) {
+    var idx = findHeaderIndex_(headers, map[m][0]);
+    if (idx !== -1 && row[idx] === "") {
+      row[idx] = map[m][1];
+    }
+  }
+  return row;
 }
 
 function postSignedBatchWithRetry_(endpoint, secret, rawBody) {

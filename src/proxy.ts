@@ -12,6 +12,7 @@ export type ProxyRouteDecision =
 const PUBLIC_PASSTHROUGH_PREFIXES = [
   "/api/sync",
   "/api/email",
+  "/api/checkin",
   "/auth/",
   "/_next/",
   "/favicon.ico",
@@ -59,6 +60,6 @@ export const proxy = convexAuthNextjsProxy(async (request: NextRequest, ctx) => 
 });
 
 export const config = {
-  // Exclude HMAC-signed /api/sync and /api/email webhooks, auth endpoints, and static Next.js assets from browser session gating.
-  matcher: ["/((?!api/sync|api/email|auth|_next/static|_next/image|favicon.ico).*)"],
+  // Exclude HMAC-signed /api/sync, /api/checkin, and /api/email webhooks, auth endpoints, and static Next.js assets from browser session gating.
+  matcher: ["/((?!api/sync|api/email|api/checkin|auth|_next/static|_next/image|favicon.ico).*)"],
 };
