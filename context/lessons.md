@@ -54,3 +54,9 @@
 - **Evidence:** Phase 6 `/review` caught exhausted `automation_executions` (`next_retry_at: undefined`) sorting ahead of retryable rows in `by_status_next_retry`; Phase 7 `/review` caught `pullPendingWritebacksInternal` filtering `attempts < 5` after `.take(bound)`.
 - **Structural Guard:** `.gt("next_retry_at", 0).lte("next_retry_at", now)` in `convex/automationsMutations.ts:claimDueExecutions`, `by_status_attempts_created_at` (`.lt("attempts", 5)`) in `convex/checkin.ts:pullPendingWritebacksInternal`, plus 55-exhausted-row starvation regression tests in `tests/convex-automations.test.ts` and `tests/convex-checkin.test.ts`.
 - **Applies To:** `convex/automationsMutations.ts`, `convex/checkin.ts`, and all future Convex retry queue queries.
+
+### Mirror Shared Webhook/Sync Secrets into Convex Env When Public Convex Actions Re-Verify Signatures
+- **Rule:** Whenever a Next.js API route forwards a raw HMAC-signed payload to a public Convex `action` that re-verifies the signature inside Convex (`convex/checkinActions.ts:handleSignedWritebackAction`), configure `SYNC_SHARED_SECRET` in **both** Next.js/Vercel env and Convex env (`npx convex env set SYNC_SHARED_SECRET ...`), and test the live endpoint end-to-end with a signed probe after deploying.
+- **Evidence:** Phase 7 live deployment passed Next.js `/api/checkin` HMAC verification against Vercel env, then threw `500 Uncaught ConvexError: {"code":"UNAUTHORIZED_WRITEBACK","message":"Server sync secret is not configured"}` because `SYNC_SHARED_SECRET` had not been set in `moonlit-pika-99` Convex env.
+- **Structural Guard:** `apps-script/README.md` setup checklist + missing-secret rejection coverage in `tests/convex-checkin.test.ts`.
+- **Applies To:** `convex/checkinActions.ts`, `src/app/api/checkin/route.ts`, `apps-script/README.md`, and any future signed Next.js-to-Convex action bridge.
